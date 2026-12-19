@@ -1,0 +1,59 @@
+name: Deploy portfolio to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portfolio-production
+  queue: max
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'stefanradovanovic/stefan-radovanovic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://stefanradovanovic.com/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - name: Build and test the portfolio and changelog
+        run: npm test
+      - name: Check the static Worker target
+        run: |
+          npx --yes cf@1.2.0 deploy dist/client --dry-run
+          jq -e '.name == "stefan-radovanovic"' .cloudflare/output/v1/workers/default/worker.config.json
+      - name: Prevent an older run from replacing a newer release
+        run: |
+          head=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            echo "::error::main has advanced. Use the deployment for the latest commit."
+            exit 1
+          fi
+      - name: Deploy the portfolio
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing Cloudflare account ID}"
+          : "${CLOUDFLARE_API_TOKEN:?Missing Cloudflare deployment token}"
+          npx --yes --offline cf@1.2.0 deploy dist/client
+      - name: Verify the domain, assets, changelog and RSS
+        run: |
+          for delay in 0 5 15 30 60; do
+            sleep "$delay"
+            npm run verify:live && exit 0
+          done
+          exit 1

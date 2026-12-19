@@ -35,9 +35,15 @@ Use `npm run deploy:changelog` when changing the Worker or its schedule. The [de
 
 ## Publishing
 
+The [production workflow](.github/workflows/cloudflare.yml) runs on every push to `main`, including merges. It runs the tests, checks the Worker name, deploys the tested `dist/client` directory to Cloudflare and verifies the live site and feeds. To retry, run **Deploy portfolio to Cloudflare** on `main` in GitHub Actions. Pull requests only run checks. [Vercel Git deployments](vercel.json) are disabled for every branch.
+
+The GitHub `production` environment only accepts the `main` branch. It stores `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. Only the deploy step receives these values. Use a token limited to the existing `stefan-radovanovic` Worker. The scheduled changelog and redirect Workers have separate deployment procedures.
+
+### Local fallback
+
 [stefanradovanovic.com](https://stefanradovanovic.com/) runs on the `stefan-radovanovic` Cloudflare Worker. On the configured Windows machine, `npm run deploy:portfolio` runs tests, checks the account and Worker name, deploys only `dist/client`, then runs `npm run verify:live`. It uses the cached Cloudflare CLI and existing local Wrangler login. Credentials stay out of the repository.
 
-Both deployment scripts read the expected Cloudflare login email, account ID and domain zone ID from a local `.cloudflare.local.json` file at the repository root. Use the keys `email`, `accountId` and `zoneId`. This file is ignored by Git and is only needed for deployment.
+Both local deployment scripts read the expected Cloudflare login email, account ID and domain zone ID from a local `.cloudflare.local.json` file at the repository root. Use the keys `email`, `accountId` and `zoneId`. This file is ignored by Git and is only needed for manual deployment.
 
 The separate `stefan-radovanovic-redirect` Worker uses [worker/redirect.js](worker/redirect.js). Its custom domain is `www.stefanradovanovic.com` and its route is `http://stefanradovanovic.com/*`. It redirects to the HTTPS root domain with the original path and query. Leave the HTTPS root on the static site Worker. Check the [changelog](https://stefanradovanovic.com/#changelog), [feed](https://stefanradovanovic.com/changelog.xml) and both redirects after a deployment.
 
