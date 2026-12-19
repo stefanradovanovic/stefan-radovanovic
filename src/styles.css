@@ -1,3 +1,7 @@
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+
 * {
   box-sizing: border-box;
 }
@@ -198,7 +202,7 @@ nav button:hover,
 .tag:is(a):hover,
 .references a:hover,
 .row:hover,
-.row[aria-expanded="true"],
+.entry[open] > .row,
 .settings-panel button:hover {
   color: var(--bg);
   background: var(--lime);
@@ -253,7 +257,7 @@ header > .crop-marks {
   flex-direction: column;
   padding: calc(1.84 * var(--unit)) 0 0.85em;
 }
-h1 {
+.masthead {
   color: var(--heading);
   margin-left: -0.057em;
   letter-spacing: -0.081em;
@@ -328,11 +332,24 @@ header .globe {
     transform: rotateY(360deg);
   }
 }
-header p {
+.byline {
   margin: calc(2.35 * var(--unit)) 0 calc(2.25 * var(--unit));
   font-size: calc(2.18 * var(--unit));
   line-height: 1.085;
   letter-spacing: -0.05em;
+}
+.byline :is(h1, p) {
+  display: inline;
+  font: inherit;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+  margin: 0;
 }
 .proof {
   position: relative;
@@ -674,8 +691,8 @@ figcaption button:hover .settings {
 figcaption button:hover {
   color: var(--nav);
 }
-figcaption::before,
-figcaption::after {
+.figure figcaption::before,
+.figure figcaption::after {
   content: "";
   height: 1px;
   background: currentColor;
@@ -988,7 +1005,10 @@ aside .figure {
   white-space: nowrap;
   padding-right: 6%;
 }
-.row[aria-expanded="true"] .row-name {
+.row::-webkit-details-marker {
+  display: none;
+}
+.entry[open] .row-name {
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -998,7 +1018,8 @@ aside .figure {
   overflow-wrap: anywhere;
   max-width: 100%;
 }
-.row:is(:hover, [aria-expanded="true"]) :is(.date, .tag) {
+.row:hover :is(.date, .tag),
+.entry[open] .row :is(.date, .tag) {
   color: inherit;
 }
 .plus {
@@ -1010,7 +1031,7 @@ aside .figure {
   transform-origin: center;
   transition: transform 0.3s;
 }
-[aria-expanded="true"] .plus path:last-child {
+.entry[open] .plus path:last-child {
   transform: scaleY(0);
 }
 .detail {
@@ -1123,6 +1144,16 @@ aside .figure {
 }
 .services strong {
   font-weight: 650;
+}
+.guide-link {
+  align-self: flex-start;
+  color: var(--aqua);
+  margin-bottom: 18px;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.guide-link:hover {
+  color: var(--gold);
 }
 .examples {
   margin-bottom: 24px;
@@ -1346,7 +1377,7 @@ footer .tags + .mono {
   .intro {
     padding-top: 2vw;
   }
-  header p {
+  .byline {
     font-size: 2.4vw;
     text-wrap: pretty;
   }
@@ -1482,10 +1513,10 @@ footer .tags + .mono {
   .intro {
     padding: 3vw 0 0;
   }
-  h1 {
+  .masthead {
     font-size: calc((100vw - 55px) / 5.2);
   }
-  header p {
+  .byline {
     font-size: clamp(19px, 4.6vw, 30px);
     margin: 6vw 0 0;
     line-height: 1.12;
@@ -1695,6 +1726,109 @@ footer .tags + .mono {
   }
   .shell-body {
     font-size: 12px;
+  }
+}
+.guide {
+  min-height: 100vh;
+}
+.guide :is(nav, main) {
+  max-width: 1350px;
+}
+.guide nav a {
+  gap: 10px;
+  font-size: clamp(10px, 2.65vw, 14px);
+}
+.guide nav .mark {
+  display: inline-flex;
+}
+.guide .rule {
+  margin-top: 24px;
+}
+.guide article {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 56px 7%;
+  align-items: start;
+  margin-block: 54px 80px;
+}
+.guide h1 {
+  font-size: clamp(48px, 7.5vw, 100px);
+  line-height: 0.96;
+  color: var(--heading);
+  letter-spacing: -0.075em;
+  font-weight: 495;
+  text-wrap: balance;
+}
+.guide h1 span {
+  color: var(--gold);
+}
+.guide-intro p {
+  margin-top: 32px;
+  font-size: clamp(23px, 2.45vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+}
+.guide figure {
+  grid-area: 1 / 2 / 3;
+  position: sticky;
+  top: 84px;
+}
+.guide img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.guide .caption, .guide-text section, .guide-end {
+  border-top: 1px solid var(--line);
+}
+.guide-text section {
+  padding: 12px 0 36px;
+}
+.guide-text .mono, .guide-text p a, .guide-end {
+  color: var(--aqua);
+}
+.guide h2 {
+  display: block;
+  font-size: clamp(28px, 2.5vw, 38px);
+  margin: 14px 0;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  font-weight: 530;
+}
+.guide-text p {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+}
+.guide-text p a, .guide-end a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+.guide .pill {
+  min-height: 44px;
+  font-size: 17px;
+}
+.guide-end {
+  padding: 24px 0 40px;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+@media (max-width: 759px) {
+  .guide article {
+    display: flex;
+    flex-direction: column;
+    margin-block: 32px 48px;
+    gap: 32px;
+  }
+  .guide figure {
+    position: static;
+    width: min(85%, 370px);
+    margin: auto;
+  }
+  .guide h1 {
+    font-size: 13vw;
   }
 }
 @media (prefers-reduced-motion: reduce) {

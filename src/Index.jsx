@@ -141,7 +141,7 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
   function loadMore() {
     const next = visible[limit];
     setLimit(limit + pageSize);
-    requestAnimationFrame(() => document.getElementById(next.id)?.querySelector("button")?.focus());
+    requestAnimationFrame(() => document.getElementById(next.id)?.querySelector("summary")?.focus());
   }
   const term = query.trim().toLowerCase();
   const visible = all.filter(
@@ -215,12 +215,13 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
           {visible.slice(0, limit).map((row) => {
             const open = active === row.id;
             return (
-              <article className="entry" key={row.id} id={row.id}>
-                <button
+              <details className="entry" key={row.id} id={row.id} open={open} name={id}>
+                <summary
                   className="row"
-                  aria-expanded={open}
-                  aria-controls={open ? "details-" + row.id : undefined}
-                  onClick={() => {
+                  onClick={(event) => {
+                    // Keep a single selection in sync with deep links. Without JS,
+                    // the native disclosure still exposes every project and link.
+                    event.preventDefault();
                     setActive(open ? null : row.id);
                     if (hash === "#" + active) {
                       window.history.replaceState(null, "", "#" + id);
@@ -232,9 +233,9 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
                   <span className="row-name">{row.name}</span>
                   <span className="mono tag">{row.type}</span>
                   <Icon name="plus" />
-                </button>
-                {open && <Details row={row} />}
-              </article>
+                </summary>
+                <Details row={row} />
+              </details>
             );
           })}
           {!visible.length && (

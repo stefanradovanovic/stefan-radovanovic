@@ -2,6 +2,8 @@
 
 Use Stefan’s selected option 2, The Civic Archive, for this portfolio. Keep the Stripe.dev-inspired typography, keyboard navigation and pixel Dev mark. Use ultramarine ink, small vermilion corrections, warm paper, halftone illustrations and numbered captions. Center the content on Stefan’s forward-deployed engineering and AI automation consulting, with technical detail about Pravo na dlanu and a searchable record of his work.
 
+Prioritize search visibility for Stefan Radovanović and Stefan Radovanovic, then for forward deployed engineer and AI engineer. Keep the portfolio and consulting examples readable in the initial HTML. Ground professional claims in Stefan’s real projects.
+
 The hero uses Stefan’s masked portrait from the previous Almost Logical v3 website in place of the building. Keep his original head proportions, a slightly smaller crop than the first portrait mockup and a gentle lift on the shadowed side. Preserve the facial contrast of the darker print.
 
 The cursor or a finger physically pushes the portrait’s grains in the direction of travel. Use the current particle positions, speed and momentum to keep a continuous wake through slow sweeps and reversals. A stationary pointer or held finger keeps repelling the grains until it leaves or lifts. The sand then gathers back into the original print. Support sideways swipes and holds on phones, preserve native vertical scrolling and pinch zoom, keep the annotations still and respect reduced motion.

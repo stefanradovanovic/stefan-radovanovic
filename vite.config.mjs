@@ -16,5 +16,21 @@ export default defineConfig({
       clientFiles: ["./src/main.jsx"],
     },
   },
-  plugins: [react(), feedPlugin()],
+  plugins: [
+    react(),
+    feedPlugin(),
+    {
+      name: "portfolio-dev-html",
+      apply: "serve",
+      transformIndexHtml: {
+        order: "post",
+        async handler(html, { server, originalUrl }) {
+          if (!server) return html;
+          const { renderPage } = await server.ssrLoadModule("/src/render.jsx");
+          const { pathname } = new URL(originalUrl || "/", "http://localhost");
+          return renderPage(html, pathname);
+        },
+      },
+    },
+  ],
 });
