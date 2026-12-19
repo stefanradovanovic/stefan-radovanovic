@@ -26,6 +26,8 @@ Cloudflare runs the changelog independently of Stefan’s computer. Keep the des
 
 Publish the portfolio only to Cloudflare. Merges into `main` trigger the GitHub Actions production workflow. Verify that run before reporting a release. Keep Vercel Git deployments disabled.
 
+Keep a 12px gap between large outlined buttons in both horizontal and stacked layouts.
+
 Changelog actions use the selected option 2 with compact horizontal rules, blue icons, dotted leaders, right-aligned arrows and a red underline on the remaining count.
 
 Keep changelog entries on one line. Scroll overflowing text horizontally while keeping dates and expand controls fixed. Let the full text wrap for reduced motion.

@@ -1152,6 +1152,7 @@ aside .figure {
 }
 .big-buttons {
   display: flex;
+  gap: 12px;
   margin-top: 32px;
 }
 .big-buttons > * {
@@ -1159,9 +1160,6 @@ aside .figure {
   flex: 1;
   border-radius: 20px;
   font-size: 24px;
-}
-.big-buttons > * + * {
-  margin-left: -1px;
 }
 .services {
   display: grid;
@@ -1541,9 +1539,6 @@ footer .tags + .mono {
   }
   .big-buttons > * {
     min-height: 76px;
-  }
-  .big-buttons > * + * {
-    margin: -1px 0 0;
   }
   .foot-grid {
     grid-template-columns: 40% 40%;
