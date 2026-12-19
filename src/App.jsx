@@ -47,12 +47,12 @@ function CropMarks() {
   );
 }
 
-function Caption({ children, number }) {
+function Caption({ children, number, as: Tag = "div" }) {
   return (
-    <div className="caption mono">
+    <Tag className="caption mono">
       <span>{children}</span>
       <span>No. {number}</span>
-    </div>
+    </Tag>
   );
 }
 
@@ -64,8 +64,8 @@ function Portrait() {
     <figure className="portrait">
       <div className="plate">
         <div className="portrait-print" ref={print}>
-          <img src={portrait} alt="Stefan Radovanović in a blue halftone print against a red disc" fetchPriority="high" draggable={false} />
-          <img src={highlights} alt="" draggable={false} />
+          <img src={portrait} width={1150} height={928} alt="Stefan Radovanović in a blue halftone print against a red disc" fetchPriority="high" draggable={false} />
+          <img src={highlights} width={1150} height={928} alt="" draggable={false} />
           <canvas aria-hidden="true" hidden />
         </div>
         <div className="annotations mono" aria-hidden="true">
@@ -77,7 +77,7 @@ function Portrait() {
           <span className="baseline"><Plus weight="thin" />±0.00</span>
         </div>
       </div>
-      <Caption number="0001">Fig. 0.1 — Stefan Radovanović, forward-deployed engineer</Caption>
+      <Caption as="figcaption" number="0001">Fig. 0.1 — Stefan Radovanović, forward-deployed engineer</Caption>
     </figure>
   );
 }
@@ -88,17 +88,17 @@ function Hero() {
       <CropMarks />
       <Icon name="globe" />
       <div className="intro">
-        <h1>
+        <div className="masthead" aria-hidden="true">
           Forward<br />
           Deployed{" "}
-          <span className="pixel" aria-label="Dev">
+          <span className="pixel">
             <Icon name="dev" />
           </span>
-        </h1>
-        <p>
-          I’m Stefan Radovanović, a forward-deployed engineer and consultant. I use AI to automate the work
-          that slows your team <span className="proof">down.</span>
-        </p>
+        </div>
+        <div className="byline">
+          <h1>I’m Stefan Radovanović, a forward-deployed engineer and AI engineer.</h1>{" "}
+          <p>I help teams automate work they still do <span className="proof">by hand.</span></p>
+        </div>
         <div className="imprint mono">
           <strong>The Civic Archive</strong>
           A technical publication on public systems, data, and automation. <Check weight="bold" aria-hidden="true" />
@@ -117,7 +117,7 @@ function Feature({ image, width, height, caption, number, label, title, summary,
       <div className="feature-content">
         <a className="illustration" href={href} aria-label={title}>
           <CropMarks />
-          <img src={image} width={width} height={height} alt="" />
+          <img src={image} width={width} height={height} alt="" loading="lazy" />
         </a>
         <div className="feature-copy">
           <a href={href} className="story">
@@ -195,15 +195,14 @@ function Consulting() {
       <div className="services">
         {services.map((service) => (
           <article key={service.name}>
-            <div className="rule mono">/ {service.name}</div>
+            <h3 className="rule mono">/ {service.name}</h3>
             <p>
               <strong>{service.lead}</strong>
               {service.body}
             </p>
             <Examples questions={service.questions} />
-            <a className="pill" href={service.url}>
-              {service.action}
-            </a>
+            {service.guide && <a className="guide-link" href={service.guide[1]}>{service.guide[0]} ↗</a>}
+            <a className="pill" href={service.url}>{service.action}</a>
           </article>
         ))}
       </div>
@@ -271,7 +270,7 @@ function Footer({ word, theme }) {
           <div>
             <div className="mono">/ Elsewhere</div>
             <div className="tags">
-              <a className="mono tag" href={github}>
+              <a className="mono tag" href={github} rel="me">
                 GitHub
               </a>
               <a className="mono tag" href={studio}>
@@ -296,7 +295,7 @@ function Footer({ word, theme }) {
         <div className="foot-grid base">
           <div>
             <Icon name="globe" />
-            <div className="mono">© {new Date().getFullYear()} Stefan Radovanović</div>
+            <div className="mono">© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Stefan Radovanović</div>
           </div>
           <div className="tags">
             <a className="mono tag" href="#top">
@@ -388,7 +387,7 @@ export function App() {
   const [theme, setTheme] = useState("light");
   const [word, setWord] = useState("AUTOMATION");
   const [settings, setSettings] = useState(defaults);
-  const [hash, setHash] = useState(location.hash);
+  const [hash, setHash] = useState("");
   const openShell = (command = "") => setShell({ command });
 
   useEffect(() => {
@@ -420,8 +419,10 @@ export function App() {
     };
   }, [shell]);
   useEffect(() => {
-    if (location.hash)
+    if (location.hash) {
+      setHash(location.hash);
       requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView());
+    }
   }, []);
 
   return (
@@ -431,6 +432,7 @@ export function App() {
         <main>
           <Hero />
           <section className="features" aria-label="Featured work">
+            <h2 className="sr-only">Featured work</h2>
             <Feature
               number="0107"
               image={typewriter}

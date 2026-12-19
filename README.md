@@ -13,6 +13,16 @@ Use Node.js 24 and npm. Run `npm ci` followed by `npm run dev`. Development and 
 - The changelog and [RSS feed](scripts/feed.mjs) combine editorial entries with approved GitHub milestones. The page initially shows six and the feed includes all of them. Vite serves the baseline JSON and XML in development and writes both on every production build.
 - Optionally run `npm run sync` to refresh a local snapshot of public GitHub activity in `src/commits.json`. The [GitHub workflow](.github/workflows/changelog.yml) runs read-only tests. Neither publishes commits.
 
+## Search and sharing
+
+The production build renders the portfolio into HTML and hydrates it for filters, keyboard shortcuts, animations and live milestones. The two consulting pages work without client JavaScript. Edit the invoice pilot and AI examples in [src/Guide.jsx](src/Guide.jsx). Their URLs live in [src/content.js](src/content.js). Keep normal links to each guide from the homepage.
+
+[src/render.jsx](src/render.jsx) defines titles, canonical URLs, descriptions and structured data. The homepage identifies Stefan as the subject of a profile page. Use only confirmed personal profiles in `sameAs`. Almost Logical is linked as an organization. The preview image for shared links is [public/stefan-radovanovic.jpg](public/stefan-radovanovic.jpg) at 1200 × 630.
+
+[scripts/prerender.mjs](scripts/prerender.mjs) writes the HTML and [sitemap](https://stefanradovanovic.com/sitemap.xml) from the same page list. Include canonical documents only. Projects and milestones use fragments within the homepage. Cloudflare may prepend its managed content signals to [robots.txt](public/robots.txt). Keep the public Google verification meta tag on the homepage so Search Console can recheck ownership of the HTTPS URL prefix.
+
+Run `npm test` to check the generated pages, then `npm run verify:live` after publishing. In Google Search Console, inspect the three canonical URLs and check the sitemap status after a release. Compare clicks, impressions and position over matching 28-day periods for both spellings of Stefan’s name and for the two engineering roles. Check each landing page separately and segment by country when there is enough data.
+
 ## Automated changelog
 
 The Cloudflare Worker `stefan-radovanovic-changelog` runs every day at 09:00 Europe/Belgrade. The local Codex schedule is paused. The Worker checks the local date and hour at 07:00, 08:00 and 09:00 UTC to cover daylight saving time and retry failed reviews. It skips later triggers after a successful review.

@@ -2,6 +2,8 @@ export const github = "https://github.com/stefanradovanovic";
 export const pnd = "https://pravonadlanu.com";
 export const studio = "https://almostlogical.rs";
 export const email = "office@almostlogical.rs";
+export const forwardPath = "/forward-deployed-engineer/";
+export const aiPath = "/ai-engineer/";
 export const contact = (topic) => "mailto:" + email + "?subject=" + encodeURIComponent(topic);
 const code = github + "/pravo-na-dlanu";
 const source = code + "/blob/master/";
@@ -181,6 +183,7 @@ export const services = [
   },
   {
     name: "Forward-deployed engineering",
+    guide: ["How I run an automation pilot", forwardPath],
     lead: "I build alongside your team.",
     body: " We test a pilot on real examples, review mistakes together and roll it out inside the tools you use.",
     questions: [
@@ -193,6 +196,7 @@ export const services = [
   },
   {
     name: "AI systems review",
+    guide: ["How I check AI outputs", aiPath],
     lead: "Bring a model that gets things wrong.",
     body: " I trace what it saw, test where it fails and add checks before its output reaches a customer.",
     questions: [

@@ -30,6 +30,7 @@ export function rss(entries = notes) {
 export function feedPlugin() {
   return {
     name: "portfolio-rss",
+    apply: (_, env) => !env.isSsrBuild,
     configureServer(server) {
       server.middlewares.use("/changelog.json", (_req, res) => {
         res.setHeader("Content-Type", "application/json");
