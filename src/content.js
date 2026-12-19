@@ -1,7 +1,8 @@
+export const origin = "https://stefanradovanovic.com";
 export const github = "https://github.com/stefanradovanovic";
 export const pnd = "https://pravonadlanu.com";
 export const studio = "https://almostlogical.rs";
-export const email = "office@almostlogical.rs";
+export const email = "stefanradovanovic.ff@gmail.com";
 export const forwardPath = "/forward-deployed-engineer/";
 export const aiPath = "/ai-engineer/";
 export const themes = ["light", "dark", "green"];
@@ -97,7 +98,7 @@ export const projects = [
     name: "VECTOR framework",
     type: "Research",
     summary:
-      "I developed a repeatable way to audit AI search visibility. It covers how a brand is identified, how topics fit together, whether pages are accessible to crawlers, what other sites say and which sources answer engines retrieve.",
+      "I helped build VECTOR, a framework for auditing AI search visibility. It covers how a brand is identified, how topics fit together, whether pages are accessible to crawlers, what other sites say and which sources answer engines retrieve.",
     stack: ["GEO", "Technical SEO", "Retrieval"],
     topics: ["AI", "Search"],
   },

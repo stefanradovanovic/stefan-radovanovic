@@ -1,3 +1,4 @@
+import { Link } from "./Link.jsx";
 import { useEffect, useRef, useState } from "react";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { CornersOut } from "@phosphor-icons/react/dist/csr/CornersOut";
@@ -92,7 +93,7 @@ function Hero() {
           </span>
         </div>
         <div className="byline">
-          <h1>I’m Stefan Radovanović, a forward-deployed engineer and AI engineer.</h1>{" "}
+          <h1>I’m Stefan Radovanović, a forward-deployed and AI engineer with 10 years of experience in software development.</h1>{" "}
           <p>I help teams automate work they still do <span className="proof">by hand.</span></p>
         </div>
         <div className="imprint mono">
@@ -111,12 +112,12 @@ function Feature({ image, width, height, caption, number, label, title, summary,
     <article className="feature">
       <div className="rule mono">/ {label}</div>
       <div className="feature-content">
-        <a className="illustration" href={href} aria-label={title}>
+        <Link className="illustration" href={href} aria-label={title}>
           <CropMarks />
           <Print name={image === typewriter ? "typewriter-news" : "desktop"} src={image} sizes={featureSizes} width={width} height={height} alt="" loading="lazy" />
-        </a>
+        </Link>
         <div className="feature-copy">
-          <a href={href} className="story">
+          <Link href={href} className="story">
             <h3>
               {title.slice(0, lastSpace)}{" "}
               <span className="keep">
@@ -126,10 +127,10 @@ function Feature({ image, width, height, caption, number, label, title, summary,
             </h3>
             <p>{summary}</p>
             <Tags items={tags} />
-          </a>
-          <a href={url} className="pill">
+          </Link>
+          <Link href={url} className="pill">
             {more}
-          </a>
+          </Link>
         </div>
       </div>
       <Caption number={number}>{caption}</Caption>
@@ -197,8 +198,8 @@ function Consulting() {
               {service.body}
             </p>
             <Examples questions={service.questions} />
-            {service.guide && <a className="guide-link" href={service.guide[1]}>{service.guide[0]} ↗</a>}
-            <a className="pill" href={service.url}>{service.action}</a>
+            {service.guide && <Link className="guide-link" href={service.guide[1]}>{service.guide[0]} ↗</Link>}
+            <Link className="pill" href={service.url}>{service.action}</Link>
           </article>
         ))}
       </div>
@@ -224,16 +225,16 @@ function CaseStudy() {
               <div>
                 <h3>{title}</h3>
                 <p>{body}</p>
-                <a className="pill" href={action[1]}>
+                <Link className="pill" href={action[1]}>
                   {action[0]}
-                </a>
+                </Link>
               </div>
               <div className="references">
                 {links.map(([label, url]) => (
-                  <a className="mono" href={url} key={label}>
+                  <Link className="mono" href={url} key={label}>
                     {label}
                     <Icon name="arrow" />
-                  </a>
+                  </Link>
                 ))}
               </div>
             </article>
@@ -259,31 +260,31 @@ function Footer({ word, theme }) {
           <div>
             <div className="mono">/ Work with me</div>
             <p>Tell me what your team still does by hand and which tools you use.</p>
-            <a href={contact("AI automation with Stefan")} className="pill">
+            <Link href={contact("AI automation with Stefan")} className="pill">
               {email}
-            </a>
+            </Link>
           </div>
           <div>
             <div className="mono">/ Elsewhere</div>
             <div className="tags">
-              <a className="mono tag" href={github} rel="me">
+              <Link className="mono tag" href={github} rel="me">
                 GitHub
-              </a>
-              <a className="mono tag" href={studio}>
+              </Link>
+              <Link className="mono tag" href={studio}>
                 Almost Logical
-              </a>
+              </Link>
             </div>
             <div className="mono">/ Resources</div>
             <div className="tags">
-              <a className="mono tag" href="#projects">
+              <Link className="mono tag" href="#projects">
                 Projects
-              </a>
-              <a className="mono tag" href="#changelog">
+              </Link>
+              <Link className="mono tag" href="#changelog">
                 Changelog
-              </a>
-              <a className="mono tag" href={pnd}>
+              </Link>
+              <Link className="mono tag" href={pnd}>
                 Pravo na dlanu
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -294,9 +295,9 @@ function Footer({ word, theme }) {
             <div className="mono">© <span suppressHydrationWarning>{new Date().getFullYear()}</span> Stefan Radovanović</div>
           </div>
           <div className="tags">
-            <a className="mono tag" href="#top">
+            <Link className="mono tag" href="#top">
               Back to top
-            </a>
+            </Link>
           </div>
         </div>
         <Marks />

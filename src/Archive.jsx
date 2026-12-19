@@ -1,7 +1,11 @@
+import { Link } from "./Link.jsx";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { Sun } from "@phosphor-icons/react/dist/csr/Sun";
+import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
+import { Leaf } from "@phosphor-icons/react/dist/csr/Leaf";
 import { ArtContext, defaults, Icon } from "./Figure.jsx";
 import { navigation, projects, themes } from "./content.js";
 import { notes, mergeNotes } from "./notes.js";
@@ -10,7 +14,8 @@ import { useLocation } from "./useLocation.js";
 const Palette = lazy(() => import("./Palette.jsx"));
 const Shell = lazy(() => import("./Shell.jsx"));
 
-function Navigation({ home, hash, shellOpen, toggleShell, openPalette, ready }) {
+function Navigation({ home, hash, shellOpen, toggleShell, openPalette, ready, theme, changeTheme }) {
+  const ThemeIcon = { light: Sun, dark: Moon, green: Leaf }[theme];
   const [open, setOpen] = useState(false);
   const [modifier, setModifier] = useState("Ctrl");
   useEffect(() => {
@@ -47,29 +52,36 @@ function Navigation({ home, hash, shellOpen, toggleShell, openPalette, ready }) 
   return (
     <nav aria-label="Main" ref={nav}>
       <div>
-        <a aria-label="Home" href={home ? "#top" : "/"} onClick={() => setOpen(false)}>
+        <Link aria-label="Home" href={home ? "#top" : "/"} onClick={() => setOpen(false)}>
           <Icon name="mark" />
-          <span className="mobile-name mono">Stefan Radovanović</span>
-        </a>
+          <span className="mobile-name mono">S.R.</span>
+        </Link>
         <button ref={toggle} className="menu-toggle" aria-controls="nav-links" aria-expanded={open}
           aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen(!open)}>
           {open ? <X size={26} aria-hidden /> : <List size={28} aria-hidden />}
         </button>
         <div className="nav-links" id="nav-links">
           {navigation.map(([key, label, url]) => (
-            <a key={key} data-shortcut={key} aria-keyshortcuts={key} href={!home && url.startsWith("#") ? "/" + url : url} className="mono"
+            <Link key={key} data-shortcut={key} aria-keyshortcuts={key} href={!home && url.startsWith("#") ? "/" + url : url} className="mono"
               onClick={() => setOpen(false)} aria-current={hash === url ? "location" : undefined}>
               <span>[{key}]&nbsp;</span>
               {label}
-            </a>
+            </Link>
           ))}
         </div>
       </div>
       <div className="archive-tools">
+        <label className="theme-picker" title="Change theme">
+          <ThemeIcon size={20} aria-hidden />
+          <select aria-label="Theme" value={theme} disabled={!ready}
+            onFocus={() => setOpen(false)} onChange={event => changeTheme(event.target.value)}>
+            {themes.map(name => <option key={name} value={name}>{name[0].toUpperCase() + name.slice(1)}</option>)}
+          </select>
+        </label>
         <button type="button" className="mono palette-toggle" aria-label="Search archive" disabled={!ready}
           aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k"
           onClick={() => { setOpen(false); openPalette(); }}>
-          <MagnifyingGlass size={16} weight="bold" />
+          <MagnifyingGlass size={16} />
           <span>Search</span><kbd>{modifier} K</kbd>
         </button>
         <button className="mono shell-toggle" disabled={!ready} aria-keyshortcuts="S" aria-expanded={shellOpen}
@@ -180,6 +192,7 @@ export function Archive({ Page, page }) {
     <ArtContext.Provider value={{ settings, setSettings, openShell, theme }}>
       <div className="site" id="top">
         <Navigation home={home} ready={!!route} hash={route?.hash} shellOpen={overlay?.kind === "shell"}
+          theme={theme} changeTheme={changeTheme}
           toggleShell={() => overlay?.kind === "shell" ? close() : openShell()}
           openPalette={() => open("palette")} />
         <Page page={page} route={route} update={update} theme={theme} word={word} entries={entries} />

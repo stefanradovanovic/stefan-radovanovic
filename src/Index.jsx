@@ -1,3 +1,4 @@
+import { Link } from "./Link.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
@@ -88,16 +89,16 @@ function ChangelogActions({ remaining, loadMore }) {
           <ArrowDown aria-hidden="true" />
         </button>
       )}
-      <a href={github}>
+      <Link href={github}>
         <GithubLogo weight="fill" aria-hidden="true" />
         View GitHub
         <ArrowUpRight aria-hidden="true" />
-      </a>
-      <a href="/changelog.xml">
+      </Link>
+      <Link href="/changelog.xml">
         <Rss weight="bold" aria-hidden="true" />
         RSS Feed
         <ArrowUpRight aria-hidden="true" />
-      </a>
+      </Link>
     </div>
   );
 }
@@ -136,9 +137,9 @@ function Details({ row, path }) {
       <Tags items={row.stack} />
       <div className="detail-links">
         {(row.links || [["Ask about this work", contact(row.name)]]).map(([label, url]) => (
-          <a key={label} className="pill" href={url}>
+          <Link key={label} className="pill" href={url}>
             {label}
-          </a>
+          </Link>
         ))}
         <CopyLink path={path} />
       </div>
@@ -235,7 +236,7 @@ export function Index({ log = false, route, update, entries = notes }) {
           </div>
           {log ? (
             <p className="source-note">
-              Selected features and releases across my projects. <a href="/changelog.xml">Subscribe via RSS</a>
+              Selected features and releases across my projects. <Link href="/changelog.xml">Subscribe via RSS</Link>
             </p>
           ) : (
             <Figure number={3} />
@@ -261,8 +262,21 @@ export function Index({ log = false, route, update, entries = notes }) {
                   }}
                 >
                   <span className="date mono">{row.index}</span>
-                  <span className="row-name">{row.name}</span>
-                  <span className="mono tag">{row.type}</span>
+                  {log ? (
+                    <span className="milestone-window">
+                      <span className="milestone-line">
+                        <span className="row-name"><span>{row.name}</span></span>
+                        <span className="milestone-project">
+                          <span className="mono tag"><span>{row.type}</span></span>
+                        </span>
+                      </span>
+                    </span>
+                  ) : (
+                    <>
+                      <span className="row-name">{row.name}</span>
+                      <span className="mono tag">{row.type}</span>
+                    </>
+                  )}
                   <Icon name="plus" />
                 </summary>
                 <Details row={row} path={rowUrl(row)} />
@@ -281,9 +295,9 @@ export function Index({ log = false, route, update, entries = notes }) {
             <ChangelogActions remaining={visible.length - count} loadMore={loadMore} />
           ) : (
             <div className="big-buttons">
-              <a href="#automation">Case study</a>
-              <a href="#changelog">Changelog</a>
-              <a href="#consulting">Consulting</a>
+              <Link href="#automation">Case study</Link>
+              <Link href="#changelog">Changelog</Link>
+              <Link href="#consulting">Consulting</Link>
             </div>
           )}
         </div>

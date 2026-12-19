@@ -2,10 +2,10 @@ import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App.jsx";
 import { Guide, guides } from "./Guide.jsx";
 import { Archive } from "./Archive.jsx";
-import { github, studio } from "./content.js";
+import { github, studio, origin } from "./content.js";
 import portrait from "./assets/stefan.webp";
 
-export const origin = "https://stefanradovanovic.com";
+export { origin };
 const name = "Stefan Radovanović";
 const home = {
   path: "/",

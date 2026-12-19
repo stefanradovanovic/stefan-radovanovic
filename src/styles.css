@@ -115,7 +115,7 @@ a {
 main {
   width: 100%;
   max-width: 1728px;
-  padding: max(58px, 4.3 * var(--unit)) var(--inset) 0;
+  padding: max(48px, 3.6 * var(--unit)) var(--inset) 0;
   margin: auto;
 }
 .mono {
@@ -137,8 +137,8 @@ main {
   height: 100%;
 }
 .mark {
-  width: 15px;
-  height: 17px;
+  width: 26px;
+  height: 24px;
 }
 nav {
   position: fixed;
@@ -150,7 +150,7 @@ nav {
   display: flex;
   justify-content: space-between;
   gap: 4px;
-  padding: 12px calc(var(--inset) - 8px);
+  padding: 6px calc(var(--inset) - 8px);
   background: var(--bg) var(--paper) repeat 0 0 / 660px;
   z-index: 5;
 }
@@ -417,7 +417,19 @@ header .globe {
   min-width: 0;
 }
 .portrait-print img + img {
-  opacity: 0.32;
+  opacity: 0.76;
+}
+.portrait-print::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.78;
+  background:
+    radial-gradient(ellipse 14% 9% at 41% 17%, #fff7ec37, transparent),
+    radial-gradient(ellipse 9% 6% at 35% 36%, #fff7ec49, transparent),
+    radial-gradient(ellipse 9% 6% at 50% 34%, #fff7ec40, transparent),
+    radial-gradient(ellipse 18% 22% at 42% 33%, #fff7ec19, transparent);
 }
 .portrait-print canvas {
   position: absolute;
@@ -976,6 +988,37 @@ aside .figure {
 }
 .log .detail {
   grid-template-columns: max(13%, 102px) minmax(0, 1fr);
+}
+.milestone-window,
+.milestone-line,
+.milestone-project {
+  display: contents;
+}
+/* Only travel the distance that overflows the visible column. */
+@keyframes read-milestone {
+  0%, 15% { transform: translateX(0); }
+  85%, 100% { transform: translateX(min(0px, 100cqi - var(--inset-width, 0px) - 100%)); }
+}
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .log .row :is(.row-name, .milestone-project) {
+    display: block;
+    container-type: inline-size;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .log .milestone-project .tag {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    --inset-width: 12px; /* padding and border on both sides */
+  }
+  .log .row-name > span,
+  .log .milestone-project .tag > span {
+    display: block;
+    width: max-content;
+    animation: read-milestone 6s linear infinite alternate;
+  }
 }
 .entry,
 .chapters article {
@@ -1542,11 +1585,14 @@ footer .tags + .mono {
   }
 }
 @media (max-width: 759px) {
+  header {
+    margin-top: 20px;
+  }
   :root {
     --medium: calc(1.89189vw + 12.6216px);
   }
   nav {
-    padding-block: 6px;
+    padding-block: 1px;
     border-bottom: 1px solid var(--faint);
   }
   nav > div {
@@ -1597,7 +1643,10 @@ footer .tags + .mono {
     content: "↗";
   }
   .portrait-print img + img {
-    opacity: 0.56;
+    opacity: 0.95;
+  }
+  .portrait-print::after {
+    opacity: 1;
   }
   .diagonal {
     width: 0.55em;
@@ -1822,6 +1871,33 @@ footer .tags + .mono {
   }
   .guide h1 {
     font-size: 13vw;
+  }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .entries.log .row {
+    grid-template-columns: auto minmax(0, 1fr) 14px;
+    grid-template-rows: auto;
+    column-gap: 10px;
+    min-height: 48px;
+  }
+  .milestone-window {
+    display: block;
+    container-type: inline-size;
+    overflow: hidden;
+  }
+  .milestone-line {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: 14px;
+    animation: read-milestone 8s linear infinite alternate;
+  }
+  .log .milestone-line :is(.row-name, .tag) {
+    white-space: nowrap;
+    max-width: none;
+  }
+  .log .milestone-line .row-name {
+    padding: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

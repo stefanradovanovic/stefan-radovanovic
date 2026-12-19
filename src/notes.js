@@ -65,7 +65,7 @@ const curated = [
     project: "vector",
     title: "A repeatable audit for AI search",
     summary:
-      "I turned a review of 20 priority pages into a checklist teams can reuse. It pairs technical checks with evidence of how AI answers describe a brand and which pages they cite.",
+      "Our team turned a review of 20 priority pages into a checklist others can reuse. It pairs technical checks with evidence of how AI answers describe a brand and which pages they cite.",
   },
   {
     date: "2026-10-03",

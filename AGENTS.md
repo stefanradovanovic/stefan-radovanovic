@@ -10,7 +10,11 @@ The hero uses Stefan’s masked portrait from the previous Almost Logical v3 web
 
 The cursor or a finger physically pushes the portrait’s grains in the direction of travel. Use the current particle positions, speed and momentum to keep a continuous wake through slow sweeps and reversals. A stationary pointer or held finger keeps repelling the grains until it leaves or lifts. The sand then gathers back into the original print. Support sideways swipes and holds on phones, preserve native vertical scrolling and pinch zoom, keep the annotations still and respect reduced motion.
 
-Use a hamburger menu on mobile. Lighten the shaded side of the mobile portrait with the existing highlight layer. Keep the darker desktop print.
+Keep the header vertically compact. Use Stefan’s thin-lined triangular ten-node GitHub logo in the current theme’s navigation ink and as the favicon. Keep a visible theme switcher without a caret beside search. On mobile, show “S.R.” beside the logo and use compact, equally sized and evenly spaced theme, search and hamburger icons. Give the hero 20px of extra space below the mobile navigation.
+
+Keep the sand moving continuously in gentle, unhurried passes across the mobile portrait from different directions while it is in view. Imitate a hand moving the cursor with curved strokes, varied speeds, reversals and a narrower wake than manual input. Yield to touch, resume on release and respect reduced motion. On desktop and mobile, use the existing highlight layer and feathered light under the eyes and across the forehead for a subtly younger look. Preserve Stefan’s features and halftone detail, with a gentler lift on desktop.
+
+Open external websites in new tabs, including links launched from the command palette. Keep portfolio navigation in the current tab.
 
 Feature Pravo na dlanu and Almost Logical side by side above the project directory. Use the blue newsroom typewriter with the English NEWS bulletin and red ribbon for Pravo na dlanu and the desktop computer for Almost Logical. Keep Relay CRM in the project directory.
 
@@ -23,6 +27,8 @@ Cloudflare runs the changelog independently of Stefan’s computer. Keep the des
 Publish the portfolio only to Cloudflare. Merges into `main` trigger the GitHub Actions production workflow. Verify that run before reporting a release. Keep Vercel Git deployments disabled.
 
 Changelog actions use the selected option 2 with compact horizontal rules, blue icons, dotted leaders, right-aligned arrows and a red underline on the remaining count.
+
+Keep changelog entries on one line. Scroll overflowing text horizontally while keeping dates and expand controls fixed. Let the full text wrap for reduced motion.
 
 Keep the footer animation short and simple. Use the outlined lettering and perspective of Stripe.dev, fit the full effect beneath the contact links, and let the page end normally. Check the scroll and reversal on desktop and mobile when changing it.
 

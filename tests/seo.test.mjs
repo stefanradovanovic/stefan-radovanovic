@@ -66,7 +66,7 @@ test("pre-rendered pages have unique, indexable metadata and a consistent identi
 
 test("the homepage exposes real content before JavaScript runs", () => {
   assert.match(home.split("</head>")[0], /name="google-site-verification" content="[^"]+"/);
-  assert.match(home, /<h1>[^<]*Stefan Radovanović.*?forward[- ]deployed engineer.*?AI engineer.*?<\/h1>/i);
+  assert.match(home, /<h1>[^<]*Stefan Radovanović.*?forward[- ]deployed and AI engineer with 10 years of experience in software development.*?<\/h1>/i);
   assert.match(home, /<img [^>]*stefan-[^>]*fetchPriority="high"/i);
   assert.match(home, /<script type="module"/);
   assert.doesNotMatch(home, /\/commit\/|<!-- page-body -->/);

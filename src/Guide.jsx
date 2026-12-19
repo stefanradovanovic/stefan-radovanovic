@@ -1,3 +1,4 @@
+import { Link } from "./Link.jsx";
 import { aiPath, contact, forwardPath, github, pnd, studio } from "./content.js";
 import desktop from "./assets/desktop.webp";
 import typewriter from "./assets/typewriter-news.webp";
@@ -21,7 +22,7 @@ export const guides = [
       },
       {
         title: "Put the evidence beside the charge",
-        body: <>In the <a href={studio}>Almost Logical demo</a>, the €180 shipping fee is the exception. Reading the invoice alone won’t reveal it. The check needs the delivery terms from the matching order. I’d show the reviewer both lines together and let them decide whether to ask the supplier for a correction.</>,
+        body: <>In the <Link href={studio}>Almost Logical demo</Link>, the €180 shipping fee is the exception. Reading the invoice alone won’t reveal it. The check needs the delivery terms from the matching order. I’d show the reviewer both lines together and let them decide whether to ask the supplier for a correction.</>,
       },
       {
         title: "Test the cases that look alike",
@@ -46,7 +47,7 @@ export const guides = [
     sections: [
       {
         title: "Keep the original wording",
-        body: <>I’m Stefan Radovanović. As an AI engineer, I decide which parts of a task a model can handle and which parts I can check in code. For the <a href={pnd + "/vesti"}>Pravo na dlanu news desk</a>, I give IBM Granite numbered sentences and ask it to select two to five. TypeScript checks for repeats, length and relevance, then assembles the original sentences in order. If the selection fails, the system can use an existing excerpt.</>,
+        body: <>I’m Stefan Radovanović. As an AI engineer, I decide which parts of a task a model can handle and which parts I can check in code. For the <Link href={pnd + "/vesti"}>Pravo na dlanu news desk</Link>, I give IBM Granite numbered sentences and ask it to select two to five. TypeScript checks for repeats, length and relevance, then assembles the original sentences in order. If the selection fails, the system can use an existing excerpt.</>,
       },
       {
         title: "Separate a topic from an event",
@@ -54,11 +55,11 @@ export const guides = [
       },
       {
         title: "Choose where the model runs",
-        body: <>In <a href="/#relay">Relay CRM</a>, the question is whether a salesperson can ask about a client while offline. I connected the desktop app to a local Qwen model. After the initial download, inference runs on the device. A separate Node.js service handles shared records in PostgreSQL.</>,
+        body: <>In <Link href="/#relay">Relay CRM</Link>, the question is whether a salesperson can ask about a client while offline. I connected the desktop app to a local Qwen model. After the initial download, inference runs on the device. A separate Node.js service handles shared records in PostgreSQL.</>,
       },
       {
         title: "Set a budget before a call",
-        body: <>On the news desk, an early rush of reports could use up the day’s model allowance. I reserve capacity in a Cloudflare Durable Object before each call and keep a separate allowance for urgent reports. You can follow the <a href="/#automation">full case study</a> or inspect the <a href={github + "/pravo-na-dlanu/blob/master/scripts/news-budget.mjs"}>budget checks in the source code</a>.</>,
+        body: <>On the news desk, an early rush of reports could use up the day’s model allowance. I reserve capacity in a Cloudflare Durable Object before each call and keep a separate allowance for urgent reports. You can follow the <Link href="/#automation">full case study</Link> or inspect the <Link href={github + "/pravo-na-dlanu/blob/master/scripts/news-budget.mjs"}>budget checks in the source code</Link>.</>,
       },
     ],
   },
@@ -88,12 +89,12 @@ export function Guide({ page }) {
                 <p>{body}</p>
               </section>
             ))}
-            <a className="pill" href={contact(page.action)}>{page.action} ↗</a>
+            <Link className="pill" href={contact(page.action)}>{page.action} ↗</Link>
           </div>
         </article>
         <div className="guide-end mono">
-          <a href="/#projects">← All projects</a>
-          <a href={other.path}>{other.service} →</a>
+          <Link href="/#projects">← All projects</Link>
+          <Link href={other.path}>{other.service} →</Link>
         </div>
       </main>
     </div>

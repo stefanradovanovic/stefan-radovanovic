@@ -1,1 +1,4 @@
-<svg width="13" height="15" viewBox="0 0 13 15" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path fill-rule="evenodd" clip-rule="evenodd" d="M0 14.0578L12.6296 11.302V0.942383L0 3.64711V14.0578Z" fill="currentColor"></path></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 25" focusable="false">
+  <path d="M14 2 2 23h24ZM10 9h8L10 23l-4-7h16l-4 7L10 9" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linejoin="round"/>
+  <path d="M14 2h0M10 9h0M18 9h0M6 16h0M14 16h0M22 16h0M2 23h0M10 23h0M18 23h0M26 23h0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+</svg>

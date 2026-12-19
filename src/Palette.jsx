@@ -5,6 +5,7 @@ import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { aiPath, forwardPath, navigation, projects, themes, chapters, services } from "./content.js";
 import { matches, normalize } from "./directory.js";
 import { noteId } from "./notes.js";
+import { isExternal } from "./Link.jsx";
 
 function resultsFor(query, entries, theme) {
   const link = (title, category, href, ...terms) => ({ title, category, href, terms: terms.flat() });
@@ -63,6 +64,10 @@ export default function Palette({ close, entries, theme, setTheme, openShell }) 
     if (!item.href && !item.theme) return openShell();
     close();
     if (item.theme) return setTheme(item.theme);
+    if (isExternal(item.href)) {
+      window.open(item.href, "_blank", "noopener");
+      return;
+    }
     const url = new URL(item.href, location.href);
     if (url.href === location.href) {
       document.getElementById(url.hash.slice(1))?.scrollIntoView();

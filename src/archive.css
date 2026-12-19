@@ -2,6 +2,26 @@
 :root[data-theme="dark"] { background: #011627; color-scheme: dark }
 :root[data-theme="green"] { background: #071d15; color-scheme: dark }
 nav .archive-tools { width: auto; flex-shrink: 0; gap: 8px; overflow: visible }
+.theme-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  color: var(--aqua);
+  border-radius: 2px;
+}
+.theme-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px;
+}
+.theme-picker:hover { background: var(--lime); color: var(--bg) }
+.theme-picker:focus-within { outline: 2px solid var(--gold); outline-offset: -2px }
 nav .palette-toggle { gap: 7px }
 nav .palette-toggle span { letter-spacing: inherit }
 nav kbd { font: inherit; font-size: .9em; border: 1px solid var(--faint); padding: 2px 4px; border-radius: 2px }
@@ -88,13 +108,14 @@ body:has(.palette[open]) { overflow: hidden }
   .shell-body input, aside input[type="search"] { font-size: 16px }
 }
 @media (max-width: 759px) {
+  nav { gap: 0 }
   nav > div:first-child { display: contents }
   nav > div > a:first-child { margin-right: auto }
   nav .menu-toggle { order: 3 }
-  nav .palette-toggle { width: 40px; min-height: 44px }
-  nav .palette-toggle svg { height: 20px; width: 20px }
+  nav :is(.theme-picker, .palette-toggle, .menu-toggle) { width: 38px; height: 44px }
+  nav :is(.theme-picker, .palette-toggle, .menu-toggle) svg { width: 19px; height: 19px }
   nav kbd { display: none }
-  nav .archive-tools { margin-left: auto }
+  nav .archive-tools { gap: 0 }
   .palette { margin-top: 4dvh; max-height: 91dvh }
   .palette-sheet { max-height: 88dvh; padding: 13px 12px }
   .palette [role="option"] { font-size: 16px; gap: 6px; padding: 10px 6px }

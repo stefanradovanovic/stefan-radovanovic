@@ -31,9 +31,9 @@ test("palette keyboard navigation, empty results, focus return and a direct proj
   await page.keyboard.press("Control+k");
   await expect(field(page)).toBeFocused();
   await field(page).press("ArrowDown");
-  await expect(page.getByRole("option", { selected: true })).toContainText("Forward deployed engineer");
+  await expect(page.getByRole("listbox", { name: "Results" }).getByRole("option", { selected: true })).toContainText("Forward deployed engineer");
   await field(page).press("ArrowUp");
-  await expect(page.getByRole("option", { selected: true })).toContainText("Projects");
+  await expect(page.getByRole("listbox", { name: "Results" }).getByRole("option", { selected: true })).toContainText("Projects");
   await field(page).fill("nomatchzzzz");
   await expect(page.getByText(/No matches. Try/)).toBeVisible();
   await field(page).press("Escape");
@@ -105,9 +105,37 @@ test("Shell completes commands, project ids and arguments and shares directory s
   await expect(page.locator("#relay")).toBeVisible();
 });
 
+test("external links and palette commands keep the portfolio open", async ({ page, context }) => {
+  await context.route("https://github.com/**", route => route.fulfill({ body: "GitHub" }));
+  for (const path of ["/ai-engineer/", "/forward-deployed-engineer/", "/"]) {
+    await visit(page, path);
+    const incorrect = await page.locator("a[href]").evaluateAll(links => links.filter(link => {
+      const external = /^https?:$/.test(link.protocol) && link.origin !== location.origin;
+      return external ? link.target !== "_blank" || !link.relList.contains("noopener") : !!link.target;
+    }).map(link => link.href));
+    expect(incorrect).toEqual([]);
+  }
+  const original = page.url();
+  for (const open of [
+    () => page.locator('footer a[rel~="me"]').click(),
+    () => command(page, "GitHub"),
+  ]) {
+    const [tab] = await Promise.all([context.waitForEvent("page"), open()]);
+    await expect(tab).toHaveURL("https://github.com/stefanradovanovic");
+    await expect(page).toHaveURL(original);
+    await tab.close();
+  }
+});
+
 test("themes persist on reload and across both guides", async ({ page }) => {
   await visit(page);
+  const picker = page.getByRole("combobox", { name: "Theme", exact: true });
+  await picker.selectOption("green");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "green");
+  await page.reload();
+  await expect(picker).toHaveValue("green");
   await command(page, "dark theme");
+  await expect(picker).toHaveValue("dark");
   const root = page.locator("html");
   await expect(root).toHaveAttribute("data-theme", "dark");
   await page.reload();
@@ -119,6 +147,37 @@ test("themes persist on reload and across both guides", async ({ page }) => {
   await expect(root).toHaveAttribute("data-theme", "dark");
   await command(page, "light theme");
   await expect(root).toHaveAttribute("data-theme", "light");
+});
+
+test("overflowing changelog text scrolls within one row", async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: isMobile ? 375 : 960, height: 844 });
+  await visit(page);
+  await page.evaluate(() => document.fonts.ready);
+  const row = page.locator("#note-2026-11-21-publishing .row");
+  await row.scrollIntoViewIfNeeded();
+  const positions = await row.evaluate(el => {
+    const animations = el.getAnimations({ subtree: true });
+    return [0, 5900, 7800].map(time => {
+      for (const animation of animations) {
+        animation.pause();
+        animation.currentTime = time;
+      }
+      const rect = selector => el.querySelector(selector).getBoundingClientRect();
+      return {
+        date: rect(".date").x, plus: rect(".plus").x, label: rect(".tag span").x,
+        aligned: Math.abs(rect(".date").top - rect(".row-name").top) < 10,
+      };
+    });
+  });
+  const [start, desktopEnd, mobileEnd] = positions;
+  const end = isMobile ? mobileEnd : desktopEnd;
+  expect(end.aligned).toBe(true);
+  expect(end.label).toBeLessThan(start.label);
+  expect(end.date).toBe(start.date);
+  expect(end.plus).toBe(start.plus);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect.poll(() => row.evaluate(el => el.getAnimations({ subtree: true }).length)).toBe(0);
 });
 
 test("changelog deep links still reveal older entries and filter safely", async ({ page }) => {

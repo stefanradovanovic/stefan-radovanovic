@@ -1,6 +1,6 @@
 // Keep the original image intact. Each moving grain owns a small patch of its
 // pixels, so the halftone and the transparent silhouette survive reassembly.
-export function sandField(source, width, size, radius, random = Math.random) {
+export function sandField(source, width, size, brushRadius, random = Math.random) {
   const height = source.length / width;
   // Reuse the same buffers over repeated passes. Only step grains in the wake.
   const cols = Math.ceil(width / size);
@@ -18,7 +18,7 @@ export function sandField(source, width, size, radius, random = Math.random) {
   const release = new Float32Array(count);
   let active = 0;
 
-  function scatter(from, to) {
+  function scatter(from, to, radius = brushRadius) {
     const dx = to.x - from.x;
     const dy = to.y - from.y;
     const length = Math.hypot(dx, dy);
@@ -95,7 +95,7 @@ export function sandField(source, width, size, radius, random = Math.random) {
     }
   }
 
-  function draw(pixels, seconds, pointer = null) {
+  function draw(pixels, seconds, pointer = null, radius = brushRadius) {
     pixels.set(source);
     const drag = Math.exp(-8 * seconds);
     const drift = (1 - drag) / 8;
@@ -177,15 +177,47 @@ export function sandField(source, width, size, radius, random = Math.random) {
   return { scatter, draw };
 }
 
+// Each cursor stroke has a start, a bend and a duration in milliseconds.
+// Its end is the next start. A short backtrack breaks up the longer swipes.
+const strokes = [
+  [-0.08, 0.40, 0.42, 0.80, 1280],
+  [ 0.92, 0.56, 0.38, 0.02, 1120],
+  [ 0.12, 0.56, 0.14, 0.88, 750],
+  [ 0.49, 0.91, 0.29, 0.90, 480],
+  [ 0.22, 0.72, 0.76, 0.45, 1330],
+  [ 0.42,-0.09, 0.78, 0.16, 1600],
+  [ 0.84, 0.94, 0.28, 0.95, 1440],
+];
+
 export function animatePortrait(print) {
   const canvas = print.querySelector("canvas");
   const layers = [...print.querySelectorAll("img")];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const mobile = matchMedia("(max-width: 759px)");
   const context = canvas.getContext("2d");
   if (!context) return;
   const path = [];
   let field, frame, previous, lastTime, lastInput, image, pixels;
   let touch, holdTimer, hover;
+  let visible = false, sweepTimer, sweep;
+
+  function stopSweep() {
+    clearTimeout(sweepTimer);
+    if (sweep) previous = null; // Never connect the simulated cursor to a real finger.
+    sweep = null;
+  }
+
+  function scheduleSweep() {
+    stopSweep();
+    if (!visible || !mobile.matches || motion.matches || document.hidden || touch || hover) return;
+    sweepTimer = setTimeout(() => {
+      const rect = print.getBoundingClientRect();
+      if (!rect.width || !rect.height || layers.some(img => !img.naturalWidth)) return;
+      if (!field) prepare(rect);
+      sweep = { index: 0, radius: canvas.width / 1.3 * 0.12 };
+      if (frame == null) frame = requestAnimationFrame(tick);
+    }, 450);
+  }
 
   function rest() {
     lastTime = null;
@@ -212,8 +244,25 @@ export function animatePortrait(print) {
     field = sandField(pixels.slice(), canvas.width, size, width * 0.165);
   }
 
+  function moveCursor(now) {
+    sweep.start ??= now;
+    const [x, y, bendX, bendY, duration] = strokes[sweep.index];
+    const next = (sweep.index + 1) % strokes.length;
+    const [endX, endY] = strokes[next];
+    const progress = Math.min(1, (now - sweep.start) / duration);
+    // Accelerate into each flick and slow down before reversing.
+    const t = progress * progress * (3 - 2 * progress);
+    const curve = (a, b, c) => (1 - t) ** 2 * a + 2 * t * (1 - t) * b + t ** 2 * c;
+    queuePoint(curve(x, bendX, endX), curve(y, bendY, endY), now);
+    if (progress === 1) {
+      sweep.index = next;
+      sweep.start = Math.max(sweep.start + duration, now - 32);
+    }
+  }
+
   function tick(now) {
     frame = null;
+    if (sweep) moveCursor(now);
     if (path.length) lastInput = now;
     // Retain bends and quick reversals between paints. Collapse tiny samples
     // from high-frequency mice so they don't trigger redundant full passes.
@@ -226,13 +275,17 @@ export function animatePortrait(print) {
         if (Math.hypot(dx, dy) < canvas.width * 0.035 &&
             dx * (next.x - point.x) + dy * (next.y - point.y) > 0) continue;
       }
-      if (point) field.scatter(previous ?? point, point);
+      if (point) field.scatter(previous ?? point, point, sweep?.radius);
       previous = point;
     }
     path.length = 0;
     const elapsed = lastTime ? Math.min(0.064, (now - lastTime) / 1000) : 1 / 120;
     lastTime = now;
-    if (!field.draw(pixels, elapsed, previous)) return rest();
+    if (!field.draw(pixels, elapsed, previous, sweep?.radius)) {
+      // Keep moving through transparent parts of the silhouette.
+      if (sweep) frame = requestAnimationFrame(tick);
+      return rest();
+    }
     context.putImageData(image, 0, 0);
     if (canvas.hidden) {
       canvas.hidden = false;
@@ -248,20 +301,26 @@ export function animatePortrait(print) {
     if (motion.matches || layers.some((img) => !img.naturalWidth)) return;
     if (!rect.width || !rect.height) return;
     if (!field) prepare(rect);
+    queuePoint((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height, event.timeStamp);
+    if (frame == null) frame = requestAnimationFrame(tick);
+  }
+
+  function queuePoint(x, y, time) {
     const point = {
-      time: event.timeStamp,
-      x: ((event.clientX - rect.left) / rect.width + 0.15) * canvas.width / 1.3,
-      y: ((event.clientY - rect.top) / rect.height + 0.15) * canvas.height / 1.3,
+      time,
+      x: (x + 0.15) * canvas.width / 1.3,
+      y: (y + 0.15) * canvas.height / 1.3,
     };
     const last = path.length ? path.at(-1) : previous;
     if (last && Math.hypot(point.x - last.x, point.y - last.y) < (touch ? 0.8 : 0.1)) return;
     path.push(point);
-    if (frame == null) frame = requestAnimationFrame(tick);
   }
 
   function leave() {
     clearTimeout(holdTimer);
+    const interacting = touch || hover;
     touch = hover = null;
+    if (interacting) scheduleSweep();
     if (!(path.length ? path.at(-1) : previous)) return;
     path.push(null);
     if (frame == null) frame = requestAnimationFrame(tick);
@@ -277,6 +336,7 @@ export function animatePortrait(print) {
     if (event.pointerType !== "touch" || motion.matches) return;
     leave();
     if (!event.isPrimary) return; // Leave two-finger gestures to the browser.
+    stopSweep();
     touch = { start: event, active: false };
     holdTimer = setTimeout(startTouch, 130);
   }
@@ -284,6 +344,7 @@ export function animatePortrait(print) {
   function move(event) {
     if (event.pointerType !== "touch") {
       if (!touch && !motion.matches) {
+        stopSweep();
         hover = { clientX: event.clientX, clientY: event.clientY };
         sample(event);
       }
@@ -316,13 +377,24 @@ export function animatePortrait(print) {
   }
 
   function invalidate() {
+    stopSweep();
     clearTimeout(holdTimer);
     cancelAnimationFrame(frame);
     touch = hover = frame = previous = field = image = pixels = null;
     path.length = 0;
     rest();
   }
-  const observer = new ResizeObserver(invalidate);
+  function reset() {
+    invalidate();
+    scheduleSweep();
+  }
+  const visibility = new IntersectionObserver(([entry]) => {
+    visible = entry.intersectionRatio >= 0.5;
+    if (visible) scheduleSweep();
+    else if (mobile.matches) invalidate();
+  }, { threshold: 0.5 });
+  visibility.observe(print);
+  const observer = new ResizeObserver(reset);
   observer.observe(print);
   const listeners = {
     pointerdown: down,
@@ -338,17 +410,22 @@ export function animatePortrait(print) {
   }
   window.addEventListener("blur", leave);
   window.addEventListener("scroll", scroll, { passive: true });
-  motion.addEventListener("change", invalidate);
-  document.addEventListener("visibilitychange", invalidate);
+  for (const layer of layers) layer.addEventListener("load", reset);
+  mobile.addEventListener("change", reset);
+  motion.addEventListener("change", reset);
+  document.addEventListener("visibilitychange", reset);
   return () => {
+    visibility.disconnect();
     observer.disconnect();
     for (const [name, handler] of Object.entries(listeners)) {
       print.removeEventListener(name, handler);
     }
     window.removeEventListener("blur", leave);
     window.removeEventListener("scroll", scroll);
-    motion.removeEventListener("change", invalidate);
-    document.removeEventListener("visibilitychange", invalidate);
+    for (const layer of layers) layer.removeEventListener("load", reset);
+    mobile.removeEventListener("change", reset);
+    motion.removeEventListener("change", reset);
+    document.removeEventListener("visibilitychange", reset);
     invalidate();
   };
 }

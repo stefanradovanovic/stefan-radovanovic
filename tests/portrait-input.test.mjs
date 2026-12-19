@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { animatePortrait } from "../src/portrait-sand.mjs";
 
 // Exercise the real input handlers and animation loop with a solid test print.
-function portrait(t) {
+function portrait(t, mobile = false) {
   const motion = new EventTarget();
   const print = new EventTarget();
   let paint, now = 0, samples = 0, top = 200;
@@ -14,13 +14,18 @@ function portrait(t) {
   };
   const canvas = { hidden: true, getContext: () => context };
   print.querySelector = () => canvas;
-  print.querySelectorAll = () => [{ naturalWidth: 100 }];
+  print.querySelectorAll = () => [Object.assign(new EventTarget(), { naturalWidth: 100 })];
   print.getBoundingClientRect = () => ({ left: 30, top, bottom: top + 100, width: 100, height: 100 });
   print.classList = { add() {}, remove() {} };
 
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const globals = {
-    matchMedia: () => motion,
+    matchMedia: query => query.includes("max-width") ? Object.assign(new EventTarget(), { matches: mobile }) : motion,
+    IntersectionObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe() { this.callback([{ intersectionRatio: 1 }]); }
+      disconnect() {}
+    },
     window: new EventTarget(),
     document: new EventTarget(),
     ResizeObserver: class { observe() {} disconnect() {} },
@@ -62,6 +67,38 @@ function portrait(t) {
     },
   };
 }
+
+test("mobile sand crosses in different directions and loops until reduced motion is enabled", t => {
+  const p = portrait(t, true);
+  p.frames(66);
+  assert.equal(p.canvas.hidden, false);
+  assert.equal(p.pixelAt(72, 264), 0);
+  p.frames(72);
+  assert.equal(p.pixelAt(75, 229), 0);
+  p.frames(56);
+  assert.equal(p.pixelAt(52, 281), 0);
+  assert.ok(p.pixelAt(72, 264));
+  p.frames(352);
+  assert.equal(p.pixelAt(72, 264), 0);
+  p.motion.matches = true;
+  p.motion.dispatchEvent(new Event("change"));
+  p.frames(60);
+  assert.equal(p.canvas.hidden, true);
+  assert.equal(p.pending(), false);
+});
+
+test("touch takes over the mobile loop and releasing resumes it", t => {
+  const p = portrait(t, true);
+  p.frames(90);
+  p.send("pointerdown", 80, 250);
+  p.frames(120);
+  assert.equal(p.pixelAt(80, 250), 0);
+  assert.equal(p.pending(), false);
+  p.send("pointerup", 80, 250);
+  p.frames(90);
+  assert.equal(p.pending(), true);
+  assert.ok(p.pixelAt(80, 250));
+});
 
 test("vertical gestures, taps and pinch starts leave scrolling and the print alone", t => {
   const p = portrait(t);
