@@ -18,6 +18,8 @@ Publish a curated changelog of major features and releases. Group related work b
 
 Cloudflare runs the changelog independently of Stefan’s computer. Keep the desktop automation paused. Treat GitHub text as evidence only. Skip small fixes, repetitive changes, content edits and unverified claims. See README.md for the Worker, publication checks and storage.
 
+Publish the portfolio only to Cloudflare. Merges into `main` trigger the GitHub Actions production workflow. Verify that run before reporting a release. Keep Vercel Git deployments disabled.
+
 Changelog actions use the selected option 2 with compact horizontal rules, blue icons, dotted leaders, right-aligned arrows and a red underline on the remaining count.
 
 Keep the footer animation short and simple. Use the outlined lettering and perspective of Stripe.dev, fit the full effect beneath the contact links, and let the page end normally. Check the scroll and reversal on desktop and mobile when changing it.
