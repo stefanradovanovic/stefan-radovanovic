@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { GithubLogo } from "@phosphor-icons/react/dist/csr/GithubLogo";
@@ -6,6 +6,7 @@ import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { Rss } from "@phosphor-icons/react/dist/csr/Rss";
 import { Figure, Icon } from "./Figure.jsx";
 import { github, projects, contact } from "./content.js";
+import { filterRows, projectUrl, readFilters } from "./directory.js";
 import { notes, noteId } from "./notes.js";
 
 export function Heading({ children, count }) {
@@ -101,7 +102,32 @@ function ChangelogActions({ remaining, loadMore }) {
   );
 }
 
-function Details({ row }) {
+function CopyLink({ path, label = "Copy link" }) {
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    setStatus("");
+  }, [path]);
+  useEffect(() => {
+    if (!status || status === "manual") return;
+    const timer = setTimeout(() => setStatus(""), 2200);
+    return () => clearTimeout(timer);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(new URL(path, location.origin).href);
+      setStatus("Copied");
+    } catch {
+      setStatus("manual");
+    }
+  }
+  if (status === "manual") {
+    return <input className="copy-url" aria-label="Select and copy link" readOnly autoFocus
+      onFocus={(event) => event.target.select()} value={new URL(path, location.origin).href} />;
+  }
+  return <button className="pill js-only" aria-live="polite" onClick={copy}>{status || label}</button>;
+}
+
+function Details({ row, path }) {
   return (
     <div className="detail" id={"details-" + row.id}>
       <span className="mono">Summary</span>
@@ -114,55 +140,61 @@ function Details({ row }) {
             {label}
           </a>
         ))}
+        <CopyLink path={path} />
       </div>
     </div>
   );
 }
 
-export function Index({ log = false, hash, setHash, entries = notes }) {
+export function Index({ log = false, route, update, entries = notes }) {
   const all = useMemo(() => log ? entries.map(milestone) : catalog, [log, entries]);
-  const [types, setTypes] = useState([]);
-  const [topics, setTopics] = useState([]);
-  const initialLimit = log ? pageSize : all.length;
-  const [limit, setLimit] = useState(initialLimit);
-  const [active, setActive] = useState(null);
-  const [query, setQuery] = useState("");
   const id = log ? "changelog" : "projects";
-  const select = (setter) => (value) => {
-    setLimit(initialLimit);
-    setter((list) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]));
+  const [limit, setLimit] = useState(pageSize);
+  const [logFilters, setLogFilters] = useState({ types: [], topics: [], query: "" });
+  const typing = useRef(false);
+  const target = route?.hash.slice(1);
+  const filters = log ? logFilters : readFilters(route?.searchParams || new URLSearchParams());
+  const filtered = filterRows(all, filters);
+  // A direct project or RSS link takes precedence over an incompatible filter.
+  const position = all.findIndex((row) => row.id === target);
+  const reveal = position >= 0 && !filtered.includes(all[position]);
+  const visible = reveal ? all : filtered;
+  const { types, topics, query } = reveal ? { types: [], topics: [], query: "" } : filters;
+  const count = log ? Math.max(limit, visible.indexOf(all[position]) + 1) : visible.length;
+  const selection = { types, topics, query };
+
+  useEffect(() => {
+    if (log && position >= 0) {
+      setLimit((n) => Math.max(n, position + 1));
+      if (reveal) setLogFilters({ types: [], topics: [], query: "" });
+      requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "center" }));
+    }
+  }, [log, position, reveal, target]);
+
+  function change(next, replace = false) {
+    if (log) {
+      setLogFilters(next);
+      setLimit(pageSize);
+      if (position >= 0) update("#changelog", true);
+    } else {
+      update(projectUrl(next), replace);
+    }
+  }
+  const select = (field) => (value) => {
+    const list = selection[field];
+    change({ ...selection, [field]: list.includes(value) ? list.filter((v) => v !== value) : [...list, value] });
   };
   function clear() {
-    setTypes([]);
-    setTopics([]);
-    setQuery("");
-    setLimit(initialLimit);
+    change({ types: [], topics: [], query: "" });
   }
   function loadMore() {
-    const next = visible[limit];
-    setLimit(limit + pageSize);
+    const next = visible[count];
+    setLimit(count + pageSize);
     requestAnimationFrame(() => document.getElementById(next.id)?.querySelector("summary")?.focus());
   }
-  const term = query.trim().toLowerCase();
-  const visible = all.filter(
-    (row) =>
-      (!topics.length || row.topics.some((t) => topics.includes(t))) &&
-      (!types.length || types.includes(row.type)) &&
-      (!term ||
-        [row.name, row.index, row.type, row.summary, ...row.stack]
-          .join(" ")
-          .toLowerCase()
-          .includes(term)),
-  );
-  useEffect(() => {
-    const target = hash.slice(1);
-    const position = all.findIndex((row) => row.id === target);
-    if (position < 0) return;
-    clear();
-    setLimit(Math.max(initialLimit, position + 1));
-    setActive(target);
-    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "center" }));
-  }, [all, hash, initialLimit]);
+  function rowUrl(row) {
+    return log ? "#" + row.id : projectUrl(selection, row.id);
+  }
 
   return (
     <section className="section index" id={id}>
@@ -172,30 +204,33 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
           <div className="rule mono">
             / Filter<button onClick={clear}>Clear filters</button>
           </div>
-          {log && (
-            <input
-              type="search"
-              aria-label="Search changelog"
-              placeholder="Search project updates"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setLimit(initialLimit);
-              }}
-            />
-          )}
+          <input
+            type="search"
+            disabled={!route}
+            aria-label={log ? "Search changelog" : "Search projects"}
+            placeholder={log ? "Search project updates" : "Search projects or technologies"}
+            value={query}
+            onBlur={() => { typing.current = false; }}
+            onChange={(e) => {
+              change({ ...selection, query: e.target.value }, typing.current);
+              typing.current = true;
+            }}
+          />
+          <span className="sr-only" role="status">{visible.length} {id} results</span>
+          {!log && (types.length > 0 || topics.length > 0 || query) &&
+            <CopyLink label="Copy filtered view" path={projectUrl(selection)} />}
           <div className="filters">
             <FilterGroup
               name={log ? "Project" : "Type"}
               items={all.map((r) => r.type)}
               selected={types}
-              toggle={select(setTypes)}
+              toggle={select("types")}
             />
             <FilterGroup
               name={log ? "Month" : "Topic"}
               items={all.flatMap((r) => r.topics)}
               selected={topics}
-              toggle={select(setTopics)}
+              toggle={select("topics")}
             />
           </div>
           {log ? (
@@ -212,8 +247,8 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
             <span>/ {log ? "Milestone" : "Name"}</span>
             <span>/ {log ? "Project" : "Type"}</span>
           </div>
-          {visible.slice(0, limit).map((row) => {
-            const open = active === row.id;
+          {visible.slice(0, count).map((row) => {
+            const open = target === row.id;
             return (
               <details className="entry" key={row.id} id={row.id} open={open} name={id}>
                 <summary
@@ -222,11 +257,7 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
                     // Keep a single selection in sync with deep links. Without JS,
                     // the native disclosure still exposes every project and link.
                     event.preventDefault();
-                    setActive(open ? null : row.id);
-                    if (hash === "#" + active) {
-                      window.history.replaceState(null, "", "#" + id);
-                      setHash("#" + id);
-                    }
+                    update(open ? (log ? "#changelog" : projectUrl(selection)) : rowUrl(row));
                   }}
                 >
                   <span className="date mono">{row.index}</span>
@@ -234,7 +265,7 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
                   <span className="mono tag">{row.type}</span>
                   <Icon name="plus" />
                 </summary>
-                <Details row={row} />
+                <Details row={row} path={rowUrl(row)} />
               </details>
             );
           })}
@@ -247,7 +278,7 @@ export function Index({ log = false, hash, setHash, entries = notes }) {
             </div>
           )}
           {log ? (
-            <ChangelogActions remaining={visible.length - limit} loadMore={loadMore} />
+            <ChangelogActions remaining={visible.length - count} loadMore={loadMore} />
           ) : (
             <div className="big-buttons">
               <a href="#automation">Case study</a>

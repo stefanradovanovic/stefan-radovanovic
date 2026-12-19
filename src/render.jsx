@@ -1,7 +1,9 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App.jsx";
 import { Guide, guides } from "./Guide.jsx";
-import { github, studio } from "./content.js";
+import { Archive } from "./Archive.jsx";
+import { Lab } from "./Lab.jsx";
+import { github, studio, labPath } from "./content.js";
 import portrait from "./assets/stefan.webp";
 
 export const origin = "https://stefanradovanovic.com";
@@ -11,7 +13,12 @@ const home = {
   title: "Stefan Radovanović | Forward Deployed Engineer & AI Engineer",
   description: "I’m Stefan Radovanović, a forward-deployed engineer and AI engineer in Belgrade. Explore my work on Pravo na dlanu, local AI and workflow automation.",
 };
-export const pages = [home, ...guides];
+const lab = {
+  path: labPath,
+  title: "Interactive Lab | Stefan Radovanović",
+  description: "Try Stefan Radovanović’s interactive experiments with generative line drawings, halftone printing and Serbian search across Cyrillic and Latin scripts.",
+};
+export const pages = [home, ...guides, lab];
 
 function structuredData(page) {
   const url = origin + page.path;
@@ -38,7 +45,9 @@ function structuredData(page) {
     author: { "@id": person["@id"] },
     mainEntity: { "@id": person["@id"] },
   };
-  if (page !== home) {
+  if (page === lab) {
+    document.mainEntity = { "@type": "CreativeWork", name: "Interactive Lab", creator: { "@id": person["@id"] } };
+  } else if (page !== home) {
     document.mainEntity = {
       "@type": "Service", name: page.service, url, provider: { "@id": person["@id"] },
       description: page.description,
@@ -89,10 +98,7 @@ function Metadata({ page }) {
 export function renderPage(template, path) {
   const page = pages.find((item) => item.path === path || item.path === path + "/") ?? home;
   const head = renderToStaticMarkup(<Metadata page={page} />);
-  // Guides are plain documents. Only the interactive portfolio needs React on the client.
-  if (page !== home) {
-    template = template.replace(/<script type="module"[^>]* src="\/(?:src|assets)\/[^"]+"><\/script>/, "");
-  }
-  const body = page === home ? renderToString(<App />) : renderToStaticMarkup(<Guide page={page} />);
+  const Page = page === home ? App : page === lab ? Lab : Guide;
+  const body = renderToString(<Archive Page={Page} page={page} />);
   return template.replace("<!-- page-head -->", () => head).replace("<!-- page-body -->", () => body);
 }

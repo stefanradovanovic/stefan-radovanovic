@@ -1,22 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- page-head -->
     <meta name="theme-color" content="#fcf2e3" />
+    <script>
+      try {
+        const saved = localStorage.getItem("civic-theme");
+        if (saved === "dark" || saved === "green") document.documentElement.dataset.theme = saved;
+      } catch {}
+    </script>
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
     <link rel="preload" href="/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="alternate" type="application/rss+xml" title="Stefan Radovanović · Changelog" href="/changelog.xml" />
     <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/archive.css" />
     <noscript>
       <style>
-        .shell-toggle, .menu-toggle, .index aside, .changelog-actions button, .chapter-art { display: none }
+        .site .archive-tools, .site .menu-toggle, .index aside, .changelog-actions button,
+        .chapter-art, .site .js-only, .lab .study-controls, .study-plate { display: none }
         .index .split, #automation .split { display: block }
         @media (max-width: 759px) {
-          nav { position: static; transform: none }
-          nav > div { display: block }
-          .nav-links { position: static; display: block }
+          .site nav { position: static; transform: none; display: block }
+          .site nav .nav-links { position: static; display: block; max-height: none }
+          .site main { padding-top: 20px }
         }
       </style>
     </noscript>

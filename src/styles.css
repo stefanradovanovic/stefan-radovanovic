@@ -78,7 +78,7 @@ a {
   background: var(--bg) var(--paper) repeat 0 0 / 660px;
   --size-globe: clamp(68px, 6.25vw, 108px);
 }
-[data-theme="light"] {
+[data-theme="light"] .site {
   color-scheme: light;
   --paper: url("./assets/paper.webp");
   --bg: #fcf2e3;
@@ -94,7 +94,7 @@ a {
   --purple: var(--aqua);
   --dim: #504d47;
 }
-[data-theme="green"] {
+[data-theme="green"] .site {
   --bg: #071d15;
   --heading: #d1ecd2;
   --body: #89a994;
@@ -1731,15 +1731,8 @@ footer .tags + .mono {
 .guide {
   min-height: 100vh;
 }
-.guide :is(nav, main) {
+.guide main {
   max-width: 1350px;
-}
-.guide nav a {
-  gap: 10px;
-  font-size: clamp(10px, 2.65vw, 14px);
-}
-.guide nav .mark {
-  display: inline-flex;
 }
 .guide .rule {
   margin-top: 24px;

@@ -1,6 +1,6 @@
 {
   "name": "stefan-radovanovic",
-  "version": "0.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "build": "vite build && vite build --ssr src/render.jsx --outDir dist/render && node scripts/prerender.mjs && node scripts/prepare-sites-build.mjs",
     "preview": "vite preview",
     "test:sites": "node --test tests/sites-worker.test.mjs",
+    "test:browser": "playwright test",
     "sync": "node scripts/changelog.mjs",
     "changelog:check": "node scripts/review.mjs check",
     "changelog:finish": "node scripts/review.mjs finish",
@@ -26,6 +27,7 @@
     "vite": "6.4.6"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "esbuild": "0.25.12"
   }
 }

@@ -1,0 +1,177 @@
+/* Archive controls use the same ink and rules as the printed index. */
+:root[data-theme="dark"] { background: #011627; color-scheme: dark }
+:root[data-theme="green"] { background: #071d15; color-scheme: dark }
+nav .archive-tools { width: auto; flex-shrink: 0; gap: 8px; overflow: visible }
+nav .palette-toggle { gap: 7px }
+nav .palette-toggle span { letter-spacing: inherit }
+nav kbd { font: inherit; font-size: .9em; border: 1px solid var(--faint); padding: 2px 4px; border-radius: 2px }
+nav .archive-tools button:focus-visible { outline-offset: -2px }
+nav a[aria-current="page"] { color: var(--bg); background: var(--aqua) }
+.index { overflow-anchor: none }
+aside input[type="search"] { font-size: 14px; text-overflow: ellipsis; padding-inline: 6px }
+.index aside > .pill { margin-top: 10px }
+.copy-url { border: 1px solid var(--line); padding: 6px; width: 100%; font: 14px var(--mono) }
+.completions { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 10px; color: var(--aqua) }
+.completions button { padding: 5px; border: 1px dotted var(--line) }
+.completions button:hover { color: var(--bg); background: var(--aqua) }
+.shell-bar button { width: 28px }
+.shell-body input { min-height: 24px }
+.shell-body input:focus-visible { border-bottom: 1px dotted var(--aqua) }
+body:has(.palette[open]) { overflow: hidden }
+.palette {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: min(13vh, 100px) auto auto;
+  width: min(630px, 94vw);
+  max-width: 100vw;
+  max-height: 84dvh;
+  background: var(--bg) var(--paper) repeat 0 0 / 660px;
+  color: var(--heading);
+  border: 1px solid var(--heading);
+  box-shadow: 5px 5px 0 var(--aqua);
+}
+.palette::backdrop { background: rgb(10 13 28 / .52) }
+.palette-sheet { padding: 18px 22px 14px; display: flex; flex-direction: column; max-height: 82dvh }
+.palette .rule { height: 29px; align-items: center; padding-bottom: 8px }
+.palette .rule button { padding: 8px; margin-right: -8px; display: grid; place-items: center }
+.palette-field { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); color: var(--aqua) }
+.palette-field input {
+  padding: 18px 0;
+  font-size: clamp(18px, 3.9vw, 26px);
+  letter-spacing: -.05em;
+  min-width: 0;
+  flex: 1;
+  color: var(--heading);
+  outline: none;
+}
+.palette-field:focus-within { border-bottom-color: var(--aqua) }
+.palette-field input::placeholder { color: var(--dim) }
+#archive-results {
+  min-height: 0;
+  max-height: min(45dvh, 392px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--aqua) transparent;
+}
+.palette [role="option"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px;
+  border-bottom: 1px dotted var(--line);
+  font-size: 18px;
+  letter-spacing: -.04em;
+  cursor: pointer;
+}
+.palette [role="option"] small, .palette [role="option"] svg { color: var(--aqua) }
+.palette [role="option"]:hover { text-decoration: underline; text-underline-offset: 3px }
+.palette [aria-selected="true"] { background: var(--aqua); color: var(--bg) }
+.palette [aria-selected="true"] :is(small, svg) { color: inherit }
+.palette-foot { display: flex; justify-content: space-between; gap: 8px; color: var(--aqua); padding-top: 14px }
+.palette-foot span:first-child { color: var(--gold) }
+.no-results { margin-block: 20px; line-height: 1.4 }
+
+@media (min-width: 760px) and (max-width: 1160px) {
+  nav > div { gap: 2px }
+  nav a, nav button { padding-inline: 5px }
+  nav kbd { display: none }
+}
+@media (min-width: 960px) and (max-width: 1050px) {
+  nav .palette-toggle span { display: none }
+}
+@media (max-width: 959px) {
+  nav .palette-toggle > span { display: none }
+  .shell-body input, aside input[type="search"] { font-size: 16px }
+}
+@media (max-width: 759px) {
+  nav > div:first-child { display: contents }
+  nav > div > a:first-child { margin-right: auto }
+  nav .menu-toggle { order: 3 }
+  nav .palette-toggle { width: 40px; min-height: 44px }
+  nav .palette-toggle svg { height: 20px; width: 20px }
+  nav kbd { display: none }
+  nav .archive-tools { margin-left: auto }
+  .palette { margin-top: 4dvh; max-height: 91dvh }
+  .palette-sheet { max-height: 88dvh; padding: 13px 12px }
+  .palette [role="option"] { font-size: 16px; gap: 6px; padding: 10px 6px }
+  .palette [role="option"] small, .palette-foot { font-size: 10px }
+  .palette-foot { flex-wrap: wrap }
+  .palette-field input { font-size: 17px }
+  .shell { right: 5px; bottom: 5px; width: calc(100vw - 10px) }
+  .shell-bar { height: 40px }
+  .shell-bar button { width: 40px }
+  .shell-body { height: calc(100% - 40px) }
+  .completions button { min-height: 36px }
+  .index .detail-links .pill { min-height: 42px }
+}
+
+.lab { max-width: 1380px; padding-top: 86px }
+.lab-head { display: flex; align-items: end; justify-content: space-between; padding-block: 24px 36px }
+.lab h1 {
+  color: var(--heading);
+  font-size: clamp(96px, 12vw, 164px);
+  line-height: .86;
+  letter-spacing: -.085em;
+  font-weight: 470;
+}
+.lab h1 span { color: var(--gold) }
+.lab-list { display: flex; flex-wrap: wrap; gap: 6px 24px; color: var(--aqua) }
+.lab-list a { padding: 10px 0; border-bottom: 1px dotted var(--aqua) }
+.lab-list a:hover { border-color: var(--gold); color: var(--gold) }
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  grid-template-rows: auto 1fr;
+  gap: 28px 7%;
+  padding: 22px 0 60px;
+  border-top: 1px solid var(--heading);
+}
+.study .rule { border-bottom: none }
+.study-title h2 { font-size: clamp(42px, 4.9vw, 68px); line-height: .96; margin: 12px 0 20px }
+.study-title p { line-height: 1.22; font-size: clamp(18px, 1.65vw, 23px); letter-spacing: -.04em; max-width: 36ch }
+.study-plate { grid-area: 1 / 2 / 3; align-self: start; min-width: 0 }
+.study-plate > div { aspect-ratio: 1.36; border: 1px solid var(--aqua); border-radius: 0 }
+.study-plate .viewport { background: transparent }
+.study-plate figcaption { padding: 12px 0; color: var(--aqua) }
+.press-view {
+  display: grid;
+  place-items: center;
+  background: #fcf2e3;
+}
+/* Keep the three print inks and exported paper independent of the reading theme. */
+.press-view canvas {
+  --bg: #fcf2e3;
+  --aqua: #082cdd;
+  --gold: #ec351e;
+  --heading: #171516;
+}
+.press-view canvas { display: block; width: 87%; max-height: 100%; aspect-ratio: 480/387 }
+.lab-options, .lab-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px }
+.lab-options button { border: 1px solid var(--aqua); padding: 8px 12px; color: var(--aqua); min-height: 36px }
+.lab-options button[aria-pressed="true"] { color: var(--bg); background: var(--aqua) }
+.lab-options button:hover { text-decoration: underline }
+.dial { display: grid; gap: 14px; grid-template-columns: 66px 1fr 26px; min-height: 44px; align-items: center; border-bottom: 1px dotted var(--line); color: var(--aqua) }
+.dial input { width: 100%; min-width: 0; accent-color: var(--aqua); cursor: pointer; height: 36px }
+.dial output { text-align: right; color: var(--gold) }
+.lab-actions { margin-top: 20px }
+.lab-actions .pill { min-height: 38px; padding-inline: 16px }
+.study-controls input[type="search"] { width: 100%; border-bottom: 1px solid var(--aqua); font: 400 25px/1.2 "Inter Variable",sans-serif; padding: 8px 0; margin: 8px 0 16px; color: var(--heading) }
+.transcription { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 14px; align-items: baseline; overflow-wrap: anywhere }
+.transcription dt { color: var(--aqua) }
+.transcription dd { margin: 0 }
+.script-output { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 6%; color: var(--aqua) }
+.script-output > div[lang] { color: var(--heading); font-size: clamp(26px, 3.6vw, 53px); line-height: 1; letter-spacing: -.05em }
+@media (max-width: 759px) {
+  .lab-head { display: block; padding-block: 16px 22px }
+  .lab-list { margin-top: 18px; gap: 0 14px; font-size: 11px }
+  .lab .rule { font-size: 10px }
+  .study { grid-template-columns: 1fr; gap: 20px; padding: 16px 0 32px }
+  .study-plate { grid-area: 2 / 1 }
+  .study-plate figcaption { padding-bottom: 0 }
+  .study-title h2 { margin-top: 4px; margin-bottom: 12px }
+  .lab-options button, .lab-actions .pill { min-height: 42px; padding-inline: 11px }
+}

@@ -4,6 +4,8 @@ export const studio = "https://almostlogical.rs";
 export const email = "office@almostlogical.rs";
 export const forwardPath = "/forward-deployed-engineer/";
 export const aiPath = "/ai-engineer/";
+export const labPath = "/lab/";
+export const themes = ["light", "dark", "green"];
 export const contact = (topic) => "mailto:" + email + "?subject=" + encodeURIComponent(topic);
 const code = github + "/pravo-na-dlanu";
 const source = code + "/blob/master/";
@@ -14,6 +16,7 @@ export const navigation = [
   ["C", "Consulting", "#consulting"],
   ["A", "AI automation", "#automation"],
   ["L", "Changelog", "#changelog"],
+  ["B", "Lab", labPath],
   ["G", "GitHub", github],
   ["W", "Work with me", "#contact"],
 ];

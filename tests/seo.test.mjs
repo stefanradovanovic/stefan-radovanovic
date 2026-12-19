@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import test from "node:test";
-import { projects, github, aiPath, forwardPath } from "../src/content.js";
+import { projects, github, aiPath, forwardPath, labPath } from "../src/content.js";
 
 const base = new URL("../dist/client/", import.meta.url);
 const origin = "https://stefanradovanovic.com";
-const routes = ["/", forwardPath, aiPath];
+const routes = ["/", forwardPath, aiPath, labPath];
 const read = (file) => readFile(new URL("." + file, base), "utf8");
 const documents = new Map(await Promise.all(routes.map(async (path) => [path, await read(path + "index.html")])));
 const home = documents.get("/");
@@ -52,10 +52,16 @@ test("pre-rendered pages have unique, indexable metadata and a consistent identi
     assert.equal(page.author["@id"], person["@id"]);
     if (path === "/") {
       assert.equal(page.mainEntity["@id"], person["@id"]);
+    } else if (path === labPath) {
+      assert.equal(page.mainEntity.creator["@id"], person["@id"]);
+      assert.ok(home.includes('href="' + labPath + '"'));
+      for (const id of ["lines", "press", "scripts"]) assert.ok(html.includes('id="' + id + '"'));
     } else {
       assert.equal(page.mainEntity.provider["@id"], person["@id"]);
       assert.ok(home.includes('href="' + path + '"'));
-      assert.doesNotMatch(html, /<script type="module"/);
+      assert.equal(html.match(/<h2>/g)?.length, 4);
+      assert.match(html, /href="mailto:/);
+      assert.match(html, /aria-label="Search archive"/);
     }
   }
   assert.equal(titles.size, routes.length);
