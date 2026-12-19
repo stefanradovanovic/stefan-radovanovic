@@ -1,6 +1,7 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server";
 import { App } from "./App.jsx";
 import { Guide, guides } from "./Guide.jsx";
+import { Archive } from "./Archive.jsx";
 import { github, studio } from "./content.js";
 import portrait from "./assets/stefan.webp";
 
@@ -89,10 +90,7 @@ function Metadata({ page }) {
 export function renderPage(template, path) {
   const page = pages.find((item) => item.path === path || item.path === path + "/") ?? home;
   const head = renderToStaticMarkup(<Metadata page={page} />);
-  // Guides are plain documents. Only the interactive portfolio needs React on the client.
-  if (page !== home) {
-    template = template.replace(/<script type="module"[^>]* src="\/(?:src|assets)\/[^"]+"><\/script>/, "");
-  }
-  const body = page === home ? renderToString(<App />) : renderToStaticMarkup(<Guide page={page} />);
+  const Page = page === home ? App : Guide;
+  const body = renderToString(<Archive Page={Page} page={page} />);
   return template.replace("<!-- page-head -->", () => head).replace("<!-- page-body -->", () => body);
 }

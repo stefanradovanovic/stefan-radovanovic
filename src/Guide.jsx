@@ -1,7 +1,7 @@
 import { aiPath, contact, forwardPath, github, pnd, studio } from "./content.js";
 import desktop from "./assets/desktop.webp";
 import typewriter from "./assets/typewriter-news.webp";
-import { Icon } from "./Figure.jsx";
+import { Print } from "./Print.jsx";
 
 export const guides = [
   {
@@ -67,11 +67,7 @@ export const guides = [
 export function Guide({ page }) {
   const other = guides.find((guide) => guide !== page);
   return (
-    <div className="site guide" data-theme="light">
-      <nav aria-label="Portfolio">
-        <a className="mono" href="/"><Icon name="mark" />Stefan Radovanović</a>
-        <a className="mono" href="/#contact">Work with me ↗</a>
-      </nav>
+    <div className="guide">
       <main>
         <div className="rule mono">/ Consulting <span>Belgrade, Serbia</span></div>
         <article>
@@ -80,7 +76,8 @@ export function Guide({ page }) {
             <p>{page.lead}</p>
           </div>
           <figure>
-            <img src={page.image} alt="" width={page.width} height={page.height} fetchPriority="high" />
+            <Print name={page.image === typewriter ? "typewriter-news" : "desktop"} src={page.image}
+              sizes="(max-width:759px) min(85vw, 370px), min(38vw, 515px)" alt="" width={page.width} height={page.height} fetchPriority="high" />
             <figcaption className="caption mono">{page.caption}</figcaption>
           </figure>
           <div className="guide-text">

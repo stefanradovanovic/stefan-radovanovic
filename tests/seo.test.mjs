@@ -55,7 +55,9 @@ test("pre-rendered pages have unique, indexable metadata and a consistent identi
     } else {
       assert.equal(page.mainEntity.provider["@id"], person["@id"]);
       assert.ok(home.includes('href="' + path + '"'));
-      assert.doesNotMatch(html, /<script type="module"/);
+      assert.equal(html.match(/<h2>/g)?.length, 4);
+      assert.match(html, /href="mailto:/);
+      assert.match(html, /aria-label="Search archive"/);
     }
   }
   assert.equal(titles.size, routes.length);

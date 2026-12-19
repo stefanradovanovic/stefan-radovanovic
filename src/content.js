@@ -4,6 +4,7 @@ export const studio = "https://almostlogical.rs";
 export const email = "office@almostlogical.rs";
 export const forwardPath = "/forward-deployed-engineer/";
 export const aiPath = "/ai-engineer/";
+export const themes = ["light", "dark", "green"];
 export const contact = (topic) => "mailto:" + email + "?subject=" + encodeURIComponent(topic);
 const code = github + "/pravo-na-dlanu";
 const source = code + "/blob/master/";

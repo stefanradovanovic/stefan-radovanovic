@@ -9,3 +9,5 @@ design-qa.md
 .env*
 *.log
 .DS_Store
+test-results/
+playwright-report/
