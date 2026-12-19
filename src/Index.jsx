@@ -1,0 +1,261 @@
+import { useEffect, useMemo, useState } from "react";
+import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { GithubLogo } from "@phosphor-icons/react/dist/csr/GithubLogo";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { Rss } from "@phosphor-icons/react/dist/csr/Rss";
+import { Figure, Icon } from "./Figure.jsx";
+import { github, projects, contact } from "./content.js";
+import { notes, noteId } from "./notes.js";
+
+export function Heading({ children, count }) {
+  return (
+    <h2>
+      {children}
+      <sup>({count})</sup>
+    </h2>
+  );
+}
+
+export function Tags({ items }) {
+  return (
+    <div className="tags">
+      {items.map((tag) => (
+        <span className="tag mono" key={tag}>
+          {tag}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function FilterGroup({ name, items, selected, toggle }) {
+  const [expanded, setExpanded] = useState(true);
+  const counts = new Map();
+  for (const item of items) counts.set(item, (counts.get(item) || 0) + 1);
+  const choices = (
+    <div className="choices">
+      {[...counts].map(([choice, count]) => (
+        <button key={choice} onClick={() => toggle(choice)} aria-pressed={selected.includes(choice)}>
+          <Icon name="checkbox" />
+          <span>
+            {choice} ({count})
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+  return (
+    <div className="filter-group">
+      <button className="folder-button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        <Icon name="chevron" />
+        <Icon name="folder" />
+        {name}
+      </button>
+      <div className="mobile-folder">
+        <Icon name="folder" />
+        {name}
+      </div>
+      <div className={expanded ? "" : "folded"}>{choices}</div>
+    </div>
+  );
+}
+
+const pageSize = 6;
+function milestone(note) {
+  const entry = projects.find((item) => item.id === note.project);
+  return {
+    id: noteId(note),
+    name: note.title,
+    summary: note.summary,
+    index: note.date.replaceAll("-", "."),
+    type: entry.name,
+    topics: [note.date.slice(0, 7)],
+    stack: entry.stack,
+    links: [["View project", "#" + note.project], ...(note.action ? [note.action] : [])],
+  };
+}
+const catalog = projects.map((project, i) => ({ ...project, index: String(i + 1).padStart(2, "0") }));
+
+function ChangelogActions({ remaining, loadMore }) {
+  return (
+    <div className="changelog-actions">
+      {remaining > 0 && (
+        <button onClick={loadMore}>
+          <Plus aria-hidden="true" />
+          <span>Load More <span className="proof">({remaining})</span></span>
+          <ArrowDown aria-hidden="true" />
+        </button>
+      )}
+      <a href={github}>
+        <GithubLogo weight="fill" aria-hidden="true" />
+        View GitHub
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+      <a href="/changelog.xml">
+        <Rss weight="bold" aria-hidden="true" />
+        RSS Feed
+        <ArrowUpRight aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
+function Details({ row }) {
+  return (
+    <div className="detail" id={"details-" + row.id}>
+      <span className="mono">Summary</span>
+      <p>{row.summary}</p>
+      <span className="mono">Tech</span>
+      <Tags items={row.stack} />
+      <div className="detail-links">
+        {(row.links || [["Ask about this work", contact(row.name)]]).map(([label, url]) => (
+          <a key={label} className="pill" href={url}>
+            {label}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function Index({ log = false, hash, setHash, entries = notes }) {
+  const all = useMemo(() => log ? entries.map(milestone) : catalog, [log, entries]);
+  const [types, setTypes] = useState([]);
+  const [topics, setTopics] = useState([]);
+  const initialLimit = log ? pageSize : all.length;
+  const [limit, setLimit] = useState(initialLimit);
+  const [active, setActive] = useState(null);
+  const [query, setQuery] = useState("");
+  const id = log ? "changelog" : "projects";
+  const select = (setter) => (value) => {
+    setLimit(initialLimit);
+    setter((list) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value]));
+  };
+  function clear() {
+    setTypes([]);
+    setTopics([]);
+    setQuery("");
+    setLimit(initialLimit);
+  }
+  function loadMore() {
+    const next = visible[limit];
+    setLimit(limit + pageSize);
+    requestAnimationFrame(() => document.getElementById(next.id)?.querySelector("button")?.focus());
+  }
+  const term = query.trim().toLowerCase();
+  const visible = all.filter(
+    (row) =>
+      (!topics.length || row.topics.some((t) => topics.includes(t))) &&
+      (!types.length || types.includes(row.type)) &&
+      (!term ||
+        [row.name, row.index, row.type, row.summary, ...row.stack]
+          .join(" ")
+          .toLowerCase()
+          .includes(term)),
+  );
+  useEffect(() => {
+    const target = hash.slice(1);
+    const position = all.findIndex((row) => row.id === target);
+    if (position < 0) return;
+    clear();
+    setLimit(Math.max(initialLimit, position + 1));
+    setActive(target);
+    requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: "center" }));
+  }, [all, hash, initialLimit]);
+
+  return (
+    <section className="section index" id={id}>
+      <Heading count={visible.length}>{log ? "Changelog" : "Projects"}</Heading>
+      <div className="split">
+        <aside>
+          <div className="rule mono">
+            / Filter<button onClick={clear}>Clear filters</button>
+          </div>
+          {log && (
+            <input
+              type="search"
+              aria-label="Search changelog"
+              placeholder="Search project updates"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(initialLimit);
+              }}
+            />
+          )}
+          <div className="filters">
+            <FilterGroup
+              name={log ? "Project" : "Type"}
+              items={all.map((r) => r.type)}
+              selected={types}
+              toggle={select(setTypes)}
+            />
+            <FilterGroup
+              name={log ? "Month" : "Topic"}
+              items={all.flatMap((r) => r.topics)}
+              selected={topics}
+              toggle={select(setTopics)}
+            />
+          </div>
+          {log ? (
+            <p className="source-note">
+              Selected features and releases across my projects. <a href="/changelog.xml">Subscribe via RSS</a>
+            </p>
+          ) : (
+            <Figure number={3} />
+          )}
+        </aside>
+        <div className={"entries" + (log ? " log" : "")}>
+          <div className="rule mono table-head">
+            <span>/ {log ? "Date" : "No."}</span>
+            <span>/ {log ? "Milestone" : "Name"}</span>
+            <span>/ {log ? "Project" : "Type"}</span>
+          </div>
+          {visible.slice(0, limit).map((row) => {
+            const open = active === row.id;
+            return (
+              <article className="entry" key={row.id} id={row.id}>
+                <button
+                  className="row"
+                  aria-expanded={open}
+                  aria-controls={open ? "details-" + row.id : undefined}
+                  onClick={() => {
+                    setActive(open ? null : row.id);
+                    if (hash === "#" + active) {
+                      window.history.replaceState(null, "", "#" + id);
+                      setHash("#" + id);
+                    }
+                  }}
+                >
+                  <span className="date mono">{row.index}</span>
+                  <span className="row-name">{row.name}</span>
+                  <span className="mono tag">{row.type}</span>
+                  <Icon name="plus" />
+                </button>
+                {open && <Details row={row} />}
+              </article>
+            );
+          })}
+          {!visible.length && (
+            <div className="empty">
+              No matches for these filters.
+              <button className="pill" onClick={clear}>
+                Show all
+              </button>
+            </div>
+          )}
+          {log ? (
+            <ChangelogActions remaining={visible.length - limit} loadMore={loadMore} />
+          ) : (
+            <div className="big-buttons">
+              <a href="#automation">Case study</a>
+              <a href="#changelog">Changelog</a>
+              <a href="#consulting">Consulting</a>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

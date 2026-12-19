@@ -1,0 +1,42 @@
+# Stefan Radovanović
+
+A React and Vite portfolio about forward-deployed engineering and AI automation. The site includes an expandable project directory, consulting examples, a Pravo na dlanu case study, a searchable changelog and an RSS feed.
+
+## Local development
+
+Use Node.js 24 and npm. Run `npm ci` followed by `npm run dev`. Development and production builds work without a GitHub token. Run `npm test` to build and run the test suite. The static output lives in `dist/client`.
+
+## Updating the portfolio
+
+- Edit the project list, contact address, services and case study in [src/content.js](src/content.js). Each project has a stable fragment such as `#relay`. Featured summaries and snapshot counts live in [src/App.jsx](src/App.jsx).
+- Add a milestone at the top of [src/notes.js](src/notes.js) when a feature or release changes what people can do. Group related commits into one summary. Include a date, project ID, title, summary and optional action link. Keep each date and project pair unique and stable because it forms the public link. Omit client information unless cleared for publication.
+- The changelog and [RSS feed](scripts/feed.mjs) combine editorial entries with approved GitHub milestones. The page initially shows six and the feed includes all of them. Vite serves the baseline JSON and XML in development and writes both on every production build.
+- Optionally run `npm run sync` to refresh a local snapshot of public GitHub activity in `src/commits.json`. The [GitHub workflow](.github/workflows/changelog.yml) runs read-only tests. Neither publishes commits.
+
+## Automated changelog
+
+The Cloudflare Worker `stefan-radovanovic-changelog` runs every day at 09:00 Europe/Belgrade. The local Codex schedule is paused. The Worker checks the local date and hour at 07:00, 08:00 and 09:00 UTC to cover daylight saving time and retry failed reviews. It skips later triggers after a successful review.
+
+1. [GitHub review](worker/review.mjs) checks Stefan’s public default-branch commits and releases in Pravo na dlanu and Fuji Recipe Studio. A 14-day overlap catches delayed merges. The review excludes merges, drafts, prereleases and routine maintenance. Repository mappings live here.
+2. [Workers AI](worker/editor.mjs) groups changes by project, checks previous headlines, writes a draft and runs a second review against the cited evidence. The publisher derives the project and date from the sources, validates the copy and rejects duplicates. Only accepted titles, summaries, dates and project IDs reach the public archive.
+3. [The scheduled Worker](worker/changelog.mjs) saves the checkpoint and published entries together in a SQLite-backed Durable Object. The public JSON and XML endpoints are read-only. They combine the archive with the static Worker’s latest editorial entries via a service binding. A manual entry with the same date and project overrides an automatic one. The portfolio shows its bundled entries when the feed is unavailable.
+
+Use `npm run deploy:changelog` when changing the Worker or its schedule. The [deployment script](scripts/deploy-changelog.mjs) configures the two feed routes, AI, storage, portfolio binding and cron. The Worker needs no personal GitHub or Cloudflare credentials at runtime. Check the `X-Changelog-Checked` response header on [the JSON endpoint](https://stefanradovanovic.com/changelog.json) for the most recent successful review. Inspect Worker logs if the timestamp falls behind. The old local review scripts remain available for manual recovery only.
+
+## Publishing
+
+[stefanradovanovic.com](https://stefanradovanovic.com/) runs on the `stefan-radovanovic` Cloudflare Worker. On the configured Windows machine, `npm run deploy:portfolio` runs tests, checks the account and Worker name, deploys only `dist/client`, then runs `npm run verify:live`. It uses the cached Cloudflare CLI and existing local Wrangler login. Credentials stay out of the repository.
+
+Both deployment scripts read the expected Cloudflare login email, account ID and domain zone ID from a local `.cloudflare.local.json` file at the repository root. Use the keys `email`, `accountId` and `zoneId`. This file is ignored by Git and is only needed for deployment.
+
+The separate `stefan-radovanovic-redirect` Worker uses [worker/redirect.js](worker/redirect.js). Its custom domain is `www.stefanradovanovic.com` and its route is `http://stefanradovanovic.com/*`. It redirects to the HTTPS root domain with the original path and query. Leave the HTTPS root on the static site Worker. Check the [changelog](https://stefanradovanovic.com/#changelog), [feed](https://stefanradovanovic.com/changelog.xml) and both redirects after a deployment.
+
+## Reference and assets
+
+The Civic Archive design uses two-color print illustrations on warm paper. The masked portrait is an AI-assisted halftone treatment of Stefan’s `public/stefan.webp` from Almost Logical v3. The two aligned images in `Portrait` preserve adjustable lighting. Keep the same crop and scale for both when changing the image. The newsroom typewriter illustrates the Pravo na dlanu news desk. The desktop computer illustrates the Almost Logical workflow demos.
+
+The [sand effect](src/portrait-sand.mjs) samples both portrait layers. Hover, swipe sideways or hold a finger still to push the grains away. The opening stays clear under a stationary pointer without continuous repainting. The original print reforms on release or exit. Passive pointer listeners leave vertical scrolling and pinch zoom to the browser. Reduced motion keeps the portrait static.
+
+The typography, controls and some SVG assets in [src/assets](src/assets) are based on [Stripe.dev](https://stripe.dev/). Confirm permission for Stripe-derived assets before public release. The interactive line figures and short footer use canvas animations. The site bundles Inter and IBM Plex Mono through Fontsource and uses Phosphor icons for the print annotations. Licenses ship in [public/licenses](public/licenses).
+
+On desktop, use the bracketed keys to navigate. Press S and enter `help` for shell commands. The shell processes a small set of local UI commands and cannot run system commands.

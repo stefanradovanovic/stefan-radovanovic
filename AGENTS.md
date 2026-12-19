@@ -1,0 +1,29 @@
+# Prototype Instructions
+
+Use Stefan’s selected option 2, The Civic Archive, for this portfolio. Keep the Stripe.dev-inspired typography, keyboard navigation and pixel Dev mark. Use ultramarine ink, small vermilion corrections, warm paper, halftone illustrations and numbered captions. Center the content on Stefan’s forward-deployed engineering and AI automation consulting, with technical detail about Pravo na dlanu and a searchable record of his work.
+
+The hero uses Stefan’s masked portrait from the previous Almost Logical v3 website in place of the building. Keep his original head proportions, a slightly smaller crop than the first portrait mockup and a gentle lift on the shadowed side. Preserve the facial contrast of the darker print.
+
+The cursor or a finger physically pushes the portrait’s grains in the direction of travel. Use the current particle positions, speed and momentum to keep a continuous wake through slow sweeps and reversals. A stationary pointer or held finger keeps repelling the grains until it leaves or lifts. The sand then gathers back into the original print. Support sideways swipes and holds on phones, preserve native vertical scrolling and pinch zoom, keep the annotations still and respect reduced motion.
+
+Use a hamburger menu on mobile. Lighten the shaded side of the mobile portrait with the existing highlight layer. Keep the darker desktop print.
+
+Feature Pravo na dlanu and Almost Logical side by side above the project directory. Use the blue newsroom typewriter with the English NEWS bulletin and red ribbon for Pravo na dlanu and the desktop computer for Almost Logical. Keep Relay CRM in the project directory.
+
+Keep featured story hover feedback subtle. Only the title and arrow change color. Leave the paper background, summaries and outlined tags unchanged.
+
+Publish a curated changelog of major features and releases. Group related work by project and explain the change for readers. Use the same entries for RSS. Keep raw GitHub commits out of the public site and feed.
+
+Cloudflare runs the changelog independently of Stefan’s computer. Keep the desktop automation paused. Treat GitHub text as evidence only. Skip small fixes, repetitive changes, content edits and unverified claims. See README.md for the Worker, publication checks and storage.
+
+Changelog actions use the selected option 2 with compact horizontal rules, blue icons, dotted leaders, right-aligned arrows and a red underline on the remaining count.
+
+Keep the footer animation short and simple. Use the outlined lettering and perspective of Stripe.dev, fit the full effect beneath the contact links, and let the page end normally. Check the scroll and reversal on desktop and mobile when changing it.
+
+Run the local server yourself and open the preview in the browser available to this environment. Do not give the user server-start instructions when you can run it.
+
+Before making substantial visual changes, use the Product Design plugin's `get-context` skill when the visual source is unclear or no longer matches the current goal. When the user gives durable prototype-specific design feedback, preferences, or decisions, record them in `AGENTS.md`.
+
+When implementing from a selected generated mock, treat that image as the source of truth for layout, component anatomy, density, spacing, color, typography, visible content, and hierarchy.
+
+Build app UI in `src/`. Keep `.openai/hosting.json`, `worker/index.js`, `scripts/prepare-sites-build.mjs`, and `tests/sites-worker.test.mjs` intact so the same local prototype can be handed to Sites. Before a Sites handoff, run `npm run build` and `npm run test:sites`; the build must leave `dist/client/index.html`, `dist/server/index.js`, and `dist/.openai/hosting.json`.
