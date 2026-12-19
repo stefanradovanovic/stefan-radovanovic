@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
-import { aiPath, forwardPath, labPath, navigation, projects, themes, chapters, services } from "./content.js";
+import { aiPath, forwardPath, navigation, projects, themes, chapters, services } from "./content.js";
 import { matches, normalize } from "./directory.js";
 import { noteId } from "./notes.js";
 
@@ -10,11 +10,10 @@ function resultsFor(query, entries, theme) {
   const link = (title, category, href, ...terms) => ({ title, category, href, terms: terms.flat() });
   const actions = [
     link("Projects", "Index", "/#projects", "work directory"),
-    link("Interactive Lab", "Explore", labPath, "experiments"),
     link("Forward deployed engineer", "Guide", forwardPath, "invoice automation pilot"),
     link("AI engineer", "Guide", aiPath, "Qwen summaries local models news"),
     { title: "Open Shell", category: "Action", terms: ["terminal commands"] },
-    ...navigation.filter(([, , url]) => url !== "#projects" && url !== labPath)
+    ...navigation.filter(([, , url]) => url !== "#projects")
       .map(([, name, url]) => link(name, "Navigate", url.startsWith("#") ? "/" + url : url,
         url === "#contact" ? "email contact" : "")),
     ...themes.map((name) => ({
@@ -23,9 +22,6 @@ function resultsFor(query, entries, theme) {
       theme: name, terms: ["appearance color"],
     })),
     link("Home", "Navigate", "/#top", "Stefan Radovanović"),
-    link("Line studies", "Lab", labPath + "#lines", "draw velocity orbit patterns"),
-    link("Halftone press", "Lab", labPath + "#press", "portrait ink print dots"),
-    link("Two scripts", "Lab", labPath + "#scripts", "search Serbian Cyrillic Latin"),
   ];
   const all = [
     ...actions,

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { ArtContext, Icon, defaults } from "./Figure.jsx";
 import { projectMatches, projectUrl } from "./directory.js";
-import { email, projects, themes, labPath } from "./content.js";
+import { email, projects, themes } from "./content.js";
 
 const artHelp =
   "art noise 0–10     Change the line jitter\nart scale 1–10     Resize the figures\nart velocity 0–10  Set the speed (0 pauses)\nart reset          Restore the original settings";
@@ -12,7 +12,6 @@ const help = [
   "search <q>  Filter the project directory",
   "open <id>   Open a project",
   "now         Read recent milestones",
-  "lab         Try the interactive experiments",
   "email       Print my email address",
   "projects    Explore my work",
   "consulting  See how I work with teams",
@@ -109,8 +108,6 @@ export default function Shell({ initial, close, setTheme, setWord, entries, home
         return entries.slice(0, 3).map((n) =>
           n.date + "  " + projects.find((p) => p.id === n.project).name + " — " + n.title
         ).join("\n");
-      case "lab":
-        return go(labPath);
       case "help":
         return help;
       case "email":

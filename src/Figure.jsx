@@ -18,12 +18,12 @@ const tau = 2 * Math.PI;
 
 // Each figure has its own parametric path. Draw in a fixed coordinate space
 // and scale the backing store independently for high-density screens.
-function draw(ctx, variant, time, opts, pointer, color, fit) {
+function draw(ctx, variant, time, opts, pointer, color) {
   const { width: w, height: h } = ctx.canvas;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, w, h);
   ctx.translate(w * (0.5 + pointer.x), h * (0.5 + pointer.y));
-  const scale = (fit ? Math.min(w / 300, h / 320) : w / 300) * (0.5 + opts.scale / 10);
+  const scale = (w / 300) * (0.5 + opts.scale / 10);
   ctx.scale(scale, scale);
   ctx.strokeStyle = color;
   ctx.lineWidth = 0.72;
@@ -83,12 +83,11 @@ function draw(ctx, variant, time, opts, pointer, color, fit) {
   }
 }
 
-export function GenerativeCanvas({ variant, settings, theme, paused, fit = false }) {
+function GenerativeCanvas({ variant, settings, theme }) {
   const ref = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
   const elapsed = useRef(0);
   const [dragging, setDragging] = useState(false);
-  const repaint = useRef(null);
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas.getContext("2d");
@@ -97,8 +96,7 @@ export function GenerativeCanvas({ variant, settings, theme, paused, fit = false
     let frame,
       last = 0,
       shown = false;
-    const paint = () => draw(ctx, variant, elapsed.current, settings, pointer.current, color, fit);
-    repaint.current = paint;
+    const paint = () => draw(ctx, variant, elapsed.current, settings, pointer.current, color);
     function tick(now) {
       if (now - last >= 1000 / 30) {
         elapsed.current += (Math.min(now - last, 80) * settings.velocity * (dragging ? 10 : 1)) / 6500;
@@ -111,7 +109,7 @@ export function GenerativeCanvas({ variant, settings, theme, paused, fit = false
       cancelAnimationFrame(frame);
       if (!shown) return;
       paint();
-      if (!(paused ?? motion.matches) && settings.velocity) frame = requestAnimationFrame(tick);
+      if ((!motion.matches || dragging) && settings.velocity) frame = requestAnimationFrame(tick);
     }
     const resize = new ResizeObserver(() => {
       const ratio = Math.min(devicePixelRatio, 2);
@@ -127,13 +125,12 @@ export function GenerativeCanvas({ variant, settings, theme, paused, fit = false
     observer.observe(canvas);
     motion.addEventListener("change", refresh);
     return () => {
-      repaint.current = null;
       observer.disconnect();
       resize.disconnect();
       cancelAnimationFrame(frame);
       motion.removeEventListener("change", refresh);
     };
-  }, [variant, settings, dragging, theme, paused, fit]);
+  }, [variant, settings, dragging, theme]);
   return (
     <>
       <canvas
@@ -151,14 +148,13 @@ export function GenerativeCanvas({ variant, settings, theme, paused, fit = false
             x: clamp((e.clientX - bounds.left) / bounds.width - 0.5),
             y: clamp((e.clientY - bounds.top) / bounds.height - 0.5),
           };
-          repaint.current?.();
         }}
         onLostPointerCapture={() => {
           setDragging(false);
           pointer.current = { x: 0, y: 0 };
         }}
       />
-      {dragging && !paused && settings.velocity > 0 && <span className="speed mono">10x</span>}
+      {dragging && <span className="speed mono">10x</span>}
     </>
   );
 }

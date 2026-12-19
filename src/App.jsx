@@ -278,7 +278,6 @@ function Footer({ word, theme }) {
               <a className="mono tag" href="#projects">
                 Projects
               </a>
-              <a className="mono tag" href="/lab/">Lab</a>
               <a className="mono tag" href="#changelog">
                 Changelog
               </a>

@@ -4,7 +4,7 @@ Use Stefan’s selected option 2, The Civic Archive, for this portfolio. Keep th
 
 Prioritize search visibility for Stefan Radovanović and Stefan Radovanovic, then for forward deployed engineer and AI engineer. Keep the portfolio and consulting examples readable in the initial HTML. Ground professional claims in Stefan’s real projects.
 
-Keep The Civic Archive v2.0 in the original visual language. Preserve project and milestone permalinks, the searchable directory, the command palette, Shell completion, persistent themes and the interactive Lab. Test the core journeys on desktop and mobile.
+Keep The Civic Archive v2.0 in the original visual language. Preserve project and milestone permalinks, the searchable directory, the command palette, Shell completion and persistent themes. Keep the Lab out of the portfolio. Test the core journeys on desktop and mobile.
 
 The hero uses Stefan’s masked portrait from the previous Almost Logical v3 website in place of the building. Keep his original head proportions, a slightly smaller crop than the first portrait mockup and a gentle lift on the shadowed side. Preserve the facial contrast of the darker print.
 

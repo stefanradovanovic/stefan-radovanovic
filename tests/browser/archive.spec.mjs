@@ -31,7 +31,7 @@ test("palette keyboard navigation, empty results, focus return and a direct proj
   await page.keyboard.press("Control+k");
   await expect(field(page)).toBeFocused();
   await field(page).press("ArrowDown");
-  await expect(page.getByRole("option", { selected: true })).toContainText("Interactive Lab");
+  await expect(page.getByRole("option", { selected: true })).toContainText("Forward deployed engineer");
   await field(page).press("ArrowUp");
   await expect(page.getByRole("option", { selected: true })).toContainText("Projects");
   await field(page).fill("nomatchzzzz");
@@ -105,7 +105,7 @@ test("Shell completes commands, project ids and arguments and shares directory s
   await expect(page.locator("#relay")).toBeVisible();
 });
 
-test("themes persist on reload, across guides and the Lab", async ({ page }) => {
+test("themes persist on reload and across both guides", async ({ page }) => {
   await visit(page);
   await command(page, "dark theme");
   const root = page.locator("html");
@@ -114,46 +114,11 @@ test("themes persist on reload, across guides and the Lab", async ({ page }) => 
   await expect(root).toHaveAttribute("data-theme", "dark");
   await visit(page, "/ai-engineer/");
   await expect(root).toHaveAttribute("data-theme", "dark");
-  await command(page, "interactive lab");
-  await expect(page).toHaveURL(/\/lab\/$/);
+  await command(page, "Forward deployed engineer");
+  await expect(page).toHaveURL(/\/forward-deployed-engineer\/$/);
   await expect(root).toHaveAttribute("data-theme", "dark");
   await command(page, "light theme");
   await expect(root).toHaveAttribute("data-theme", "light");
-});
-
-test("Lab opens from navigation, changes both prints and searches Cyrillic and Latin", async ({ page, isMobile }) => {
-  await visit(page);
-  if (isMobile) await button(page, "Open menu").click();
-  await page.locator('nav a[href="/lab/"]').click();
-  await expect(palette(page)).toBeEnabled();
-  const lines = page.locator("#lines");
-  await expect(lines.getByRole("button", { name: "Play" })).toBeVisible();
-  await button(page, "Orbit").click();
-  await expect(button(page, "Orbit")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Play").click();
-  await button(page, "Pause").click();
-  await lines.getByRole("slider", { name: "scale" }).press("ArrowRight");
-  await expect(lines.getByRole("slider", { name: "scale" })).toHaveValue("6");
-  await lines.getByRole("button", { name: "Reset" }).click();
-  await expect(button(page, "Fan")).toHaveAttribute("aria-pressed", "true");
-  await button(page, "Red").click();
-  const press = page.locator("#press");
-  await press.getByRole("slider", { name: "Spacing" }).press("ArrowRight");
-  await expect(press.locator("figcaption")).toContainText("7 px");
-  for (const panel of [lines, press]) {
-    const download = page.waitForEvent("download");
-    await panel.getByRole("button", { name: /Save PNG/ }).click();
-    expect((await download).suggestedFilename()).toMatch(/^civic-.+\.png$/);
-  }
-  const input = page.getByRole("searchbox", { name: "Search the sample" });
-  for (const term of ["скупштина", "skupština", "skupstina"]) {
-    await input.fill(term);
-    await expect(page.locator("#scripts dd").last()).toHaveText("skupstina");
-    await expect(page.getByText("Народна скупштина", { exact: true })).toBeVisible();
-  }
-  await input.fill("nonsense");
-  await expect(page.getByText("No matches.", { exact: false })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
 test("changelog deep links still reveal older entries and filter safely", async ({ page }) => {
@@ -168,7 +133,7 @@ test("changelog deep links still reveal older entries and filter safely", async 
   await expect(page.locator("#changelog details")).toHaveCount(6);
 });
 
-test("smaller prints load and the Lab, palette and Shell stay off the initial path", async ({ page }) => {
+test("smaller prints load and the palette and Shell stay off the initial path", async ({ page }) => {
   const resources = [];
   page.on("request", (r) => resources.push(r.url()));
   await visit(page);
@@ -186,11 +151,11 @@ test("smaller prints load and the Lab, palette and Shell stay off the initial pa
   expect(bytes).toBeGreaterThan(0);
   expect(bytes).toBeLessThan(900_000);
   console.log("Four responsive prints, bytes", bytes);
-  expect(resources.some((url) => /\/(Lab|Palette|Shell)-.*\.js/.test(url))).toBe(false);
+  expect(resources.some((url) => /\/(Palette|Shell)-.*\.js/.test(url))).toBe(false);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
-test("navigation fits at each breakpoint and can return from the Lab", async ({ page, isMobile }) => {
-  await visit(page, "/lab/");
+test("navigation fits at each breakpoint and can return from a guide", async ({ page, isMobile }) => {
+  await visit(page, "/forward-deployed-engineer/");
   await page.evaluate(() => document.fonts.ready);
   for (const width of isMobile ? [320, 375, 430] : [760, 959, 960, 1051, 1161, 1440]) {
     await page.setViewportSize({ width, height: 840 });
@@ -216,11 +181,10 @@ test("theme still changes when local storage is unavailable", async ({ page }) =
 
 test.describe("plain HTML", () => {
   test.use({ javaScriptEnabled: false });
-  test("project details, both guides and the Lab remain discoverable", async ({ page }) => {
+  test("project details and both guides remain discoverable", async ({ page }) => {
     await page.goto("/");
     await page.locator("#relay summary").click();
     await expect(page.locator("#relay .detail")).toBeVisible();
-    await expect(page.locator('nav a[href="/lab/"]')).toBeVisible();
     for (const guide of ["/ai-engineer/", "/forward-deployed-engineer/"]) {
       await page.goto(guide);
       await expect(page.locator("article h2")).toHaveCount(4);
@@ -253,6 +217,4 @@ test("a direct project link works without filters or clipboard permission", asyn
   await expect(row).toBeInViewport();
   await row.getByRole("button", { name: "Copy link" }).click();
   await expect(row.getByRole("textbox", { name: "Select and copy link" })).toHaveValue(page.url());
-  await command(page, "halftone press");
-  await expect(page.locator("#press h2")).toBeInViewport();
 });

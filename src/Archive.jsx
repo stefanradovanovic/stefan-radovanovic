@@ -3,14 +3,14 @@ import { List } from "@phosphor-icons/react/dist/csr/List";
 import { X } from "@phosphor-icons/react/dist/csr/X";
 import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { ArtContext, defaults, Icon } from "./Figure.jsx";
-import { navigation, labPath, projects, themes } from "./content.js";
+import { navigation, projects, themes } from "./content.js";
 import { notes, mergeNotes } from "./notes.js";
 import { useLocation } from "./useLocation.js";
 
 const Palette = lazy(() => import("./Palette.jsx"));
 const Shell = lazy(() => import("./Shell.jsx"));
 
-function Navigation({ home, hash, shellOpen, toggleShell, openPalette, lab, ready }) {
+function Navigation({ home, hash, shellOpen, toggleShell, openPalette, ready }) {
   const [open, setOpen] = useState(false);
   const [modifier, setModifier] = useState("Ctrl");
   useEffect(() => {
@@ -58,7 +58,7 @@ function Navigation({ home, hash, shellOpen, toggleShell, openPalette, lab, read
         <div className="nav-links" id="nav-links">
           {navigation.map(([key, label, url]) => (
             <a key={key} data-shortcut={key} aria-keyshortcuts={key} href={!home && url.startsWith("#") ? "/" + url : url} className="mono"
-              onClick={() => setOpen(false)} aria-current={lab && url === labPath ? "page" : hash === url ? "location" : undefined}>
+              onClick={() => setOpen(false)} aria-current={hash === url ? "location" : undefined}>
               <span>[{key}]&nbsp;</span>
               {label}
             </a>
@@ -88,7 +88,6 @@ function readTheme() {
 export function Archive({ Page, page }) {
   const [route, update] = useLocation();
   const home = page.path === "/";
-  const lab = page.path === labPath;
   const [overlay, setOverlay] = useState(null);
   const [entries, setEntries] = useState(notes);
   const needsEntries = home || !!overlay;
@@ -180,7 +179,7 @@ export function Archive({ Page, page }) {
   return (
     <ArtContext.Provider value={{ settings, setSettings, openShell, theme }}>
       <div className="site" id="top">
-        <Navigation home={home} lab={lab} ready={!!route} hash={route?.hash} shellOpen={overlay?.kind === "shell"}
+        <Navigation home={home} ready={!!route} hash={route?.hash} shellOpen={overlay?.kind === "shell"}
           toggleShell={() => overlay?.kind === "shell" ? close() : openShell()}
           openPalette={() => open("palette")} />
         <Page page={page} route={route} update={update} theme={theme} word={word} entries={entries} />

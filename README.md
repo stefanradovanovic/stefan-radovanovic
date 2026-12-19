@@ -10,9 +10,8 @@ Use Node.js 24 and npm. Run `npm ci` followed by `npm run dev`. Development and 
 
 - Open Search in the navigation or use `Ctrl+K` / `Cmd+K` on any page. Use the arrow keys and Enter to choose a result, or Escape to return to the previous control. Search covers projects, engineering guides, case study chapters, consulting, milestones and actions.
 - The project directory accepts free text and multiple type and topic filters. A shared URL such as `/?q=Qwen&type=Desktop&topic=Local+AI#relay` restores the view and the expanded project. Use **Copy filtered view** for the result list or **Copy link** inside a project or milestone. Plain fragments from the RSS feed still work.
-- Open Shell with `S` on desktop or find it in Search. Try `whoami`, `skills`, `stack relay`, `open fuji`, `search Qwen`, `now` and `lab`. Tab completes the first suggestion. Click a suggestion to edit it or use Up and Down for history.
+- Open Shell with `S` on desktop or find it in Search. Try `whoami`, `skills`, `stack relay`, `open fuji`, `search Qwen` and `now`. Tab completes the first suggestion. Click a suggestion to edit it or use Up and Down for history.
 - Choose light, dark or green in Search or with `theme green` in Shell. The browser stores only the appearance preference under `civic-theme`. Blocked storage leaves theme changes available for the current document.
-- The [Lab](src/Lab.jsx) has line studies, a halftone press with PNG export and a Serbian search demonstration. The drawings reuse the portfolio canvas controls. Reduced motion pauses the line studies until Play is selected.
 - After `npm test`, install the Chromium test binary with `npx playwright install chromium --only-shell` and run `npm run test:browser`. The suite starts a production preview on port 4189, runs desktop and mobile checks and closes the preview. The pull request workflow runs the same checks.
 - [Print.jsx](src/Print.jsx) selects responsive WebP files. Keep the 480px and 768px variants beside each full-size illustration when updating it. Generate them from the same source so portrait layers stay aligned.
 
@@ -31,7 +30,7 @@ The production build renders the portfolio into HTML and hydrates it for filters
 
 [scripts/prerender.mjs](scripts/prerender.mjs) writes the HTML and [sitemap](https://stefanradovanovic.com/sitemap.xml) from the same page list. Include canonical documents only. Projects and milestones use fragments within the homepage. Cloudflare may prepend its managed content signals to [robots.txt](public/robots.txt). Keep the public Google verification meta tag on the homepage so Search Console can recheck ownership of the HTTPS URL prefix.
 
-Run `npm test` to check the generated pages, then `npm run verify:live` after publishing. In Google Search Console, inspect the four canonical URLs and check the sitemap status after a release. Compare clicks, impressions and position over matching 28-day periods for both spellings of Stefan’s name and for the two engineering roles. Check each landing page separately and segment by country when there is enough data.
+Run `npm test` to check the generated pages, then `npm run verify:live` after publishing. In Google Search Console, inspect the three canonical URLs and check the sitemap status after a release. Compare clicks, impressions and position over matching 28-day periods for both spellings of Stefan’s name and for the two engineering roles. Check each landing page separately and segment by country when there is enough data.
 
 ## Automated changelog
 
